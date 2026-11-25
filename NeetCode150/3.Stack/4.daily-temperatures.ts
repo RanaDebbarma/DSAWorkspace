@@ -1,4 +1,4 @@
-import { runTests } from "#functions/code-tester.js";
+import { runCompare, runTests, TestCase } from "#functions/code-tester.js";
 
 // LeetCode 739
 
@@ -42,7 +42,27 @@ function dailyTemperatures(temperatures: number[]): number[] {
   return result;
 }
 
-runTests(dailyTemperatures, [
+function dailyTemperatures2(temperatures: number[]): number[] {
+  const len = temperatures.length;
+  const resut: number[] = new Array(len).fill(0);
+  const monoStack: number[] = [];
+
+  for (let i = 0; i < len; i++) {
+    while (
+      monoStack.length &&
+      temperatures[monoStack[monoStack.length - 1]] < temperatures[i]
+    ) {
+      const idx = monoStack.pop()!;
+      resut[idx] = i - idx;
+    }
+
+    monoStack.push(i);
+  }
+
+  return resut;
+}
+
+const cases: TestCase<typeof dailyTemperatures>[] = [
   // Leetcode
   // {
   //   input: [[73, 74, 75, 71, 69, 72, 76, 73]],
@@ -68,4 +88,7 @@ runTests(dailyTemperatures, [
     input: [[77, 77, 77, 77, 77, 41, 77, 41, 41, 77]],
     output: [0, 0, 0, 0, 0, 1, 0, 2, 1, 0],
   },
-]);
+];
+
+runTests(dailyTemperatures, cases);
+runCompare([dailyTemperatures, dailyTemperatures2], cases);
