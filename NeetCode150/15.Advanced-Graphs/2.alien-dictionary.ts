@@ -10,7 +10,7 @@ function foreignDictionary(words: string[]): string {
   const graph = new Map<string, Set<string>>();
   const indegree = new Int32Array(26);
 
-  // Initialize every unique character, including isolated nodes.
+  // Initialize graph with all unique characters.
   for (const word of words) {
     for (const ch of word) {
       if (graph.has(ch)) continue;
@@ -18,64 +18,64 @@ function foreignDictionary(words: string[]): string {
     }
   }
 
-  // Build directed edges from adjacent words.
+  // Build directed edges by comparing adjacent words.
   for (let i = 0; i < len - 1; i++) {
     const word1 = words[i];
     const word2 = words[i + 1];
 
-    // A longer word cannot precede its exact prefix.
-    if (word1.length > word2.length && word1.startsWith(word2)) return "";
-
-    // Only the first differing character determines the ordering.
     let p = 0;
+    let samePrefix = true;
+
+    // Find the first differing character.
     while (p < word1.length && p < word2.length) {
       const ch1 = word1[p];
       const ch2 = word2[p];
       p++;
 
       if (ch1 !== ch2) {
-        const neighbors = graph.get(ch1)!;
+        samePrefix = false;
+        const neighbor = graph.get(ch1)!;
 
-        // Avoid duplicate edges and incorrect indegree counts.
-        if (!neighbors.has(ch2)) {
-          neighbors.add(ch2);
+        // Add dependency only if the edge doesn't already exist.
+        if (!neighbor.has(ch2)) {
+          neighbor.add(ch2);
           indegree[ch2.charCodeAt(0) - 97]++;
         }
 
+        // Only the first differing character determines the order.
         break;
       }
     }
+
+    // A longer word cannot precede its own prefix.
+    if (word1.length > word2.length && samePrefix) return "";
   }
 
-  // Kahn's algorithm: start with all zero-indegree nodes.
+  // Topological sort using Kahn's algorithm (BFS).
   const order: string[] = [];
   const queue: string[] = [];
   let head = 0;
 
-  for (const [ch] of graph) {
-    if (indegree[ch.charCodeAt(0) - 97] === 0) {
-      queue.push(ch);
-    }
+  // Start with characters that have no dependencies.
+  for (const ch of graph.keys()) {
+    if (indegree[ch.charCodeAt(0) - 97] === 0) queue.push(ch);
   }
 
-  // Process nodes in topological order.
   while (head < queue.length) {
-    const ch = queue[head++]!;
+    const ch = queue[head++];
     order.push(ch);
 
-    for (const neighbor of graph.get(ch)!) {
-      const idx = neighbor.charCodeAt(0) - 97;
-
-      // Remove the processed dependency.
+    // Remove outgoing edges and update indegrees.
+    for (const next of graph.get(ch)!) {
+      const idx = next.charCodeAt(0) - 97;
       indegree[idx]--;
 
-      if (indegree[idx] === 0) {
-        queue.push(neighbor);
-      }
+      // Character is ready once all dependencies are resolved.
+      if (indegree[idx] === 0) queue.push(next);
     }
   }
 
-  // If some nodes remain, the graph contains a cycle.
+  // If not all characters were processed, the graph contains a cycle.
   return order.length === graph.size ? order.join("") : "";
 }
 
