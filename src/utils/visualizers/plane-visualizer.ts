@@ -1,7 +1,7 @@
 import chalk from "chalk";
 
 export interface PlaneOptions {
-  /** Maximum plot width in characters (excluding Y-axis labels and box borders). Default: 30 */
+  /** Maximum plot width in characters (excluding Y-axis labels and box borders). Default: 36 */
   maxWidth?: number;
   /** Maximum plot height in rows (excluding X-axis labels and box borders). Default: 18 */
   maxHeight?: number;
@@ -104,7 +104,7 @@ function buildXAxisLabels(
 export function planeToString(points: [number, number][], options?: PlaneOptions): string {
   if (!isPointList(points)) return String(points);
 
-  const maxW = options?.maxWidth ?? 30;
+  const maxW = options?.maxWidth ?? 36;
   const maxH = options?.maxHeight ?? 18;
   const maxPoints = options?.maxPoints ?? 100;
 
@@ -142,13 +142,16 @@ export function planeToString(points: [number, number][], options?: PlaneOptions
   const spanX = maxX - minX;
   const spanY = maxY - minY;
 
-  // Evaluate 1:1 fit independently for X and Y
-  const naturalW = spanX * 2 + 1;
+  // Evaluate 1:1 fit independently for X and Y.
+  // Prefer 3-char horizontal spacing when it fits so tall plots don't look skinny; fall back to 2-char.
+  const xStep = spanX * 3 + 1 <= maxW ? 3 : 2;
+  const naturalW = spanX * xStep + 1;
   const naturalH = spanY + 1;
   const fitsX = naturalW <= maxW;
   const fitsY = naturalH <= maxH;
 
-  const plotW = spanX === 0 ? 1 : fitsX ? naturalW : maxW;
+  const minPlotW = spanY >= 4 ? 7 : 1;
+  const plotW = spanX === 0 ? minPlotW : fitsX ? Math.max(minPlotW, naturalW) : maxW;
   const plotH = spanY === 0 ? 1 : fitsY ? naturalH : maxH;
 
   const counts: number[][] = Array.from({ length: plotH }, () => Array(plotW).fill(0));
@@ -159,7 +162,7 @@ export function planeToString(points: [number, number][], options?: PlaneOptions
 
   const mapX = (x: number): number => {
     if (spanX === 0) return 0;
-    if (fitsX) return (x - minX) * 2;
+    if (fitsX) return (x - minX) * xStep;
     return Math.round(((x - minX) / spanX) * (plotW - 1));
   };
 
@@ -242,6 +245,8 @@ export function planeToString(points: [number, number][], options?: PlaneOptions
         rowCells += chalk.dim("─");
       } else if (c === originCol) {
         rowCells += chalk.dim("│");
+      } else if (fitsX && fitsY && c % xStep === 0 && c < naturalW) {
+        rowCells += chalk.dim("·");
       } else {
         rowCells += " ";
       }
