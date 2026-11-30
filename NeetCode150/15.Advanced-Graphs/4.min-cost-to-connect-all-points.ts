@@ -46,6 +46,48 @@ function minCostConnectPoints(points: number[][]): number {
   return totalCost;
 }
 
+// Time: O(V²)
+// Space: O(V)
+// Prim's algorithm [optimal] (Minimum Spanning Tree)
+function minCostConnectPoints_OPT(points: number[][]): number {
+  const n = points.length;
+  const minDist = Array(n).fill(Infinity);
+  const visited = new Uint8Array(n);
+  let totalCost = 0;
+
+  minDist[0] = 0;
+
+  for (let step = 0; step < n; step++) {
+    // -1 means no candidate selected yet (valid indices start at 0).
+    // Select the first unvisited vertex, then replace it whenever a cheaper one is found.
+    let from = -1;
+
+    // Find the unvisited vertex with the cheapest connection to the MST.
+    for (let i = 0; i < n; i++) {
+      if (!visited[i] && (from === -1 || minDist[i] < minDist[from])) {
+        from = i;
+      }
+    }
+
+    visited[from] = 1;
+    totalCost += minDist[from];
+
+    const [xf, yf] = points[from];
+
+    // Update the cheapest known connections to unvisited vertices.
+    for (let to = 0; to < n; to++) {
+      if (visited[to]) continue;
+
+      const [xt, yt] = points[to];
+      const dist = Math.abs(xf - xt) + Math.abs(yf - yt);
+
+      if (dist < minDist[to]) minDist[to] = dist;
+    }
+  }
+
+  return totalCost;
+}
+
 const cases: TestCase<typeof minCostConnectPoints>[] = [
   {
     input: [
@@ -83,5 +125,5 @@ const cases: TestCase<typeof minCostConnectPoints>[] = [
   },
 ];
 
-runTests(minCostConnectPoints, cases, { gridMode: "plane" });
-runCompare([minCostConnectPoints], cases);
+runTests(minCostConnectPoints_OPT, cases, { gridMode: "plane" });
+runCompare([minCostConnectPoints, minCostConnectPoints_OPT], cases);
