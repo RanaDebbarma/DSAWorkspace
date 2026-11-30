@@ -156,7 +156,6 @@ export function planeToString(points: [number, number][], options?: PlaneOptions
 
   let hasXZero = false;
   let hasYZero = false;
-  let hasOriginPoint = false;
 
   const mapX = (x: number): number => {
     if (spanX === 0) return 0;
@@ -174,7 +173,6 @@ export function planeToString(points: [number, number][], options?: PlaneOptions
   for (const [x, y] of points) {
     if (x === 0) hasXZero = true;
     if (y === 0) hasYZero = true;
-    if (x === 0 && y === 0) hasOriginPoint = true;
     const col = Math.max(0, Math.min(plotW - 1, mapX(x)));
     const row = Math.max(0, Math.min(plotH - 1, mapY(y)));
     counts[row][col]++;
@@ -190,44 +188,17 @@ export function planeToString(points: [number, number][], options?: PlaneOptions
   const originCol = multiQuadrant && minX <= 0 && maxX >= 0 ? mapX(0) : -1;
   const originRow = multiQuadrant && minY <= 0 && maxY >= 0 ? mapY(0) : -1;
 
-  // Single-quadrant corner placement when (0, 0) itself is a point
-  const isSingleQuadBottomLeft = !multiQuadrant && minX === 0 && minY === 0 && hasOriginPoint;
-  const isSingleQuadBottomRight = !multiQuadrant && maxX === 0 && minY === 0 && hasOriginPoint;
-  const isSingleQuadTopLeft = !multiQuadrant && minX === 0 && maxY === 0 && hasOriginPoint;
-  const isSingleQuadTopRight = !multiQuadrant && maxX === 0 && maxY === 0 && hasOriginPoint;
-
-  // Show 0 on X when a point has x = 0 (or at corner when (0, 0) is a point in single-quadrant)
-  const xZeroOffset = isSingleQuadBottomLeft
-    ? 0
-    : isSingleQuadBottomRight
-      ? plotW + 3
-      : hasXZero && !isSingleQuadTopLeft && !isSingleQuadTopRight
-        ? (fitsX ? mapX(0) : Math.min(mapX(0), plotW - 1)) + 2
-        : -1;
-
-  // In single-quadrant corner mode, the corner 0 already represents both axes.
-  // In multi-quadrant mode, show 0 on Y whenever any point has y = 0 (consistent with other coordinates like 2,2).
-  const hideCornerZeroY =
-    isSingleQuadBottomLeft ||
-    isSingleQuadBottomRight ||
-    isSingleQuadTopLeft ||
-    isSingleQuadTopRight;
-
-  // Resolve Y-axis label value per row (only rows with points, or bounds when scaled)
+  // Resolve Y-axis label value per row uniformly for all coordinates (including 0)
   const yLabelVals: Array<number | null> = Array.from({ length: plotH }, (_, r) => {
     const yVals = rowYValues[r];
     if (fitsY) {
-      const yVal = maxY - r;
-      if (yVals.size === 0 || (yVal === 0 && hideCornerZeroY)) return null;
-      return yVal;
+      return yVals.size > 0 ? maxY - r : null;
     }
     if (yVals.size === 1) {
-      const [onlyY] = yVals;
-      if (onlyY === 0 && hideCornerZeroY) return null;
-      return onlyY;
+      return yVals.values().next().value!;
     }
-    if (r === 0 && !(maxY === 0 && !hasYZero) && !(maxY === 0 && hideCornerZeroY)) return maxY;
-    if (r === plotH - 1 && !(minY === 0 && !hasYZero) && !(minY === 0 && hideCornerZeroY)) return minY;
+    if (r === 0 && !(maxY === 0 && !hasYZero)) return maxY;
+    if (r === plotH - 1 && !(minY === 0 && !hasYZero)) return minY;
     return null;
   });
 
@@ -245,13 +216,6 @@ export function planeToString(points: [number, number][], options?: PlaneOptions
 
   if (!placeLegendRight) {
     lines.push(`${borderPad}${formatPos("■ +pos")}  ${formatNeg("■ -neg")}`);
-  }
-
-  // If (0, 0) is a point in Q3 or Q4 (maxY === 0), place 0 above the top corner (┌ or ┐)
-  if (isSingleQuadTopLeft) {
-    lines.push(`${borderPad}${formatZero("0")}`);
-  } else if (isSingleQuadTopRight) {
-    lines.push(`${borderPad}${" ".repeat(plotW + 3)}${formatZero("0")}`);
   }
 
   // Top box border
@@ -290,7 +254,7 @@ export function planeToString(points: [number, number][], options?: PlaneOptions
   // Bottom box border
   lines.push(`${borderPad}${chalk.dim(`└${"─".repeat(plotW + 2)}┘`)}`);
 
-  // X-axis tick labels outside bottom border (aligned relative to borderPad)
+  // X-axis tick labels outside bottom border aligned directly to each point's column
   const tickMap = new Map<number, AxisTick>();
   const addTick = (x: number, col: number, priority: number) => {
     const existing = tickMap.get(x);
@@ -300,25 +264,19 @@ export function planeToString(points: [number, number][], options?: PlaneOptions
   };
 
   if (spanX === 0) {
-    if (xZeroOffset >= 0) {
-      addTick(0, xZeroOffset, 3);
-    } else if (minX !== 0 || hasXZero) {
+    if (minX !== 0 || hasXZero) {
       addTick(minX, 2, 2);
     }
   } else {
     for (const [x] of points) {
-      if (x === 0) continue;
       const rawCol = fitsX ? mapX(x) : Math.min(mapX(x), plotW - formatSignedTick(x).text.length);
-      addTick(x, rawCol + 2, 1);
+      addTick(x, rawCol + 2, x === 0 ? 3 : 1);
     }
     if (!fitsX) {
       if (minX !== 0) addTick(minX, 2, 2);
       if (maxX !== 0) {
         addTick(maxX, plotW - formatSignedTick(maxX).text.length + 2, 2);
       }
-    }
-    if (xZeroOffset >= 0) {
-      addTick(0, xZeroOffset, 3);
     }
   }
 
