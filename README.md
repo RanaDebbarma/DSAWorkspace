@@ -36,6 +36,7 @@ src/                      # Core infrastructure files
 │   └── visualizers/      # Modular ASCII visualizer sub-modules
 │       ├── tree-visualizer.ts  # Binary tree top-down & sideways ASCII renderer
 │       ├── grid-visualizer.ts  # 2D matrix box-drawing table renderer
+│       ├── plane-visualizer.ts # 2D Cartesian scatter plot renderer (gridMode: "plane")
 │       └── graph-visualizer.ts # Graph spatial layout & adjacency-list renderer
 ├── templates/
 │   └── boilerplates.ts   # Exported boilerplate template functions (used by CLI)
@@ -304,7 +305,7 @@ runTests(solve, tests, {
   hideBigOutput?: boolean | number | "omit"; // Hide large outputs with <hidden (N items)> badge or omit them. Default: false
   isDirected?: boolean;       // Explicitly set graph direction (true/false) across suite. Default: auto
   reverseEdges?: boolean;     // Flip edge direction in graph visualizations (swaps u↔v). Default: false
-  gridMode?: GridMode;        // Grid style: 'auto' | 'board' | 'maze' | 'binary' | 'sudoku' | 'numeric' | 'chess' | 'none'. Default: 'auto'
+  gridMode?: GridMode;        // Grid style: 'auto' | 'board' | 'maze' | 'binary' | 'sudoku' | 'numeric' | 'chess' | 'plane' | 'none'. Default: 'auto'
   gridMapping?: GridMapping;  // Custom cell labels & colors (hex codes or chalk). Default: undefined
 });
 ```
@@ -324,7 +325,7 @@ runTests(solve, tests, {
 | `hideBigOutput` | `false` | When `true` (or a number specifying threshold), hides large outputs (e.g. long arrays, big strings) with a compact `<hidden (N items)>` badge to keep cards responsive and side-by-side. Set to `"omit"` to completely suppress the line. |
 | `isDirected` | `auto` | Suite-level default for graph direction (`true` for directed, `false` for undirected). Overridden by per-test `isDirected`. |
 | `reverseEdges` | `false` | Flips the edge direction in graph visualizations (swaps u↔v). Useful when the raw `[a, b]` convention means "b → a" semantically. Overridden by per-test `reverseEdges`. |
-| `gridMode` | `'auto'` | Suite-level grid visualizer mode (`'auto' \| 'board' \| 'maze' \| 'binary' \| 'sudoku' \| 'numeric' \| 'chess' \| 'none'`). Set to `'none'` to disable table formatting for grids. |
+| `gridMode` | `'auto'` | Suite-level grid visualizer mode (`'auto' \| 'board' \| 'maze' \| 'binary' \| 'sudoku' \| 'numeric' \| 'chess' \| 'plane' \| 'none'`). Use `'plane'` to plot `[x, y]` points on a 2D Cartesian plane, or `'none'` to disable table formatting. |
 | `gridMapping` | `undefined` | Custom cell representation and color-coding using hex codes (`"#74b9ff"`), chalk styles, or replacement labels. |
 
 ### 2. `CompareOptions` (`runCompare`)
@@ -361,6 +362,7 @@ When `visualizeInput: true` and `visualizeOutput: true` (the defaults), values a
 |---|---|
 | **Binary Tree** | Top-down ASCII tree with branch connectors |
 | **2D Grid / Matrix** | Box-drawing table with row/column borders (`4x4` matrix, `9x9` Sudoku, chessboards) |
+| **2D Points (`gridMode: "plane"`)** | Enclosed Cartesian scatter plot (`●`) with 0/2 origin axes, point-only axis ticks, and color-coded `+pos`/`-neg` legend |
 | **Linked List** | `1 → 2 → 3 → null` arrow chain |
 | **Graph (`GraphNode` / Adj Map / Edge List)** | Node adjacency list with directed (`──►`) / undirected (`──`) edge rendering & component grouping |
 | **Multi-param Trees (LCA, etc.)** | Single unified tree diagram with `p [green]` and `q [yellow]` node labels |
@@ -403,6 +405,9 @@ runTests(levelOrder, [
 
 // Turn OFF visual matrix table output (falls back to JSON array output)
 runTests(islandsAndTreasure, tests, { visualizeOutput: false });
+
+// Render [x, y] coordinate pairs on a 2D Cartesian plane
+runTests(minCostConnectPoints, tests, { gridMode: "plane" });
 
 // Suppress visualizer (plain param = value output only)
 runTests(twoSum, tests, { visualizeInput: false });

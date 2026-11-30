@@ -43,5 +43,5 @@ const cases: TestCase<typeof minCostConnectPoints>[] = [
   },
 ];
 
-runTests(minCostConnectPoints, cases);
+runTests(minCostConnectPoints, cases, { gridMode: "plane" });
 runCompare([minCostConnectPoints], cases);

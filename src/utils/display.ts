@@ -5,10 +5,12 @@ import { GraphNode, graphToAdjList } from "#ds/graph.js";
 
 import { treeToString } from "./visualizers/tree-visualizer.js";
 import { matrixToString, isChessBoard, isChessBoardList, chessBoardsToString, isMatrixGrid, stripAnsi, GridMode, GridMapping } from "./visualizers/grid-visualizer.js";
+import { planeToString, isPointList } from "./visualizers/plane-visualizer.js";
 import { graphToString, edgeListStringGraphToString, isStringEdgeList, isAdjacencyMap, adjMapToString } from "./visualizers/graph-visualizer.js";
 
 export * from "./visualizers/tree-visualizer.js";
 export * from "./visualizers/grid-visualizer.js";
+export * from "./visualizers/plane-visualizer.js";
 export * from "./visualizers/graph-visualizer.js";
 
 /**
@@ -118,6 +120,15 @@ export function serializeForDisplay(value: unknown, options?: DisplayOptions): s
   // Render chessboard or list of chessboards (e.g. N-Queens solutions)
   if (isChessBoard(value)) return matrixToString(value, { mode: "chess" });
   if (isChessBoardList(value)) return chessBoardsToString(value);
+
+  // Render 2D Cartesian plane scatter plot when explicitly requested
+  if (
+    options?.visualizeOutput !== false &&
+    options?.gridMode === "plane" &&
+    isPointList(value)
+  ) {
+    return planeToString(value);
+  }
 
   // Render true 2D matrix grid as ASCII table
   if (

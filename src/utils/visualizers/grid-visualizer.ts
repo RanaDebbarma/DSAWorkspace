@@ -1,6 +1,6 @@
 import chalk from "chalk";
 
-export type GridMode = "auto" | "board" | "maze" | "binary" | "sudoku" | "numeric" | "chess" | "none";
+export type GridMode = "auto" | "board" | "maze" | "binary" | "sudoku" | "numeric" | "chess" | "plane" | "none";
 
 export type GridCellMappingValue =
   | string

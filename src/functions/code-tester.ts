@@ -21,6 +21,8 @@ import {
   indentAll,
   treeToString,
   matrixToString,
+  planeToString,
+  isPointList,
   graphToString,
   edgeListGraphToString,
   edgeListStringGraphToString,
@@ -144,7 +146,7 @@ export type TestOptions<F extends (...args: any[]) => any = any> = BaseTestOptio
   isDirected?: boolean;
   /** Suite-level default to reverse edge direction in graph visualizations (swaps u↔v). Overridden by per-test case `reverseEdges`. */
   reverseEdges?: boolean;
-  /** Suite-level default for grid visualization mode ('auto' | 'board' | 'maze' | 'binary' | 'sudoku' | 'numeric' | 'none'). Overridden by per-test case `gridMode`. */
+  /** Suite-level default for grid visualization mode ('auto' | 'board' | 'maze' | 'binary' | 'sudoku' | 'numeric' | 'chess' | 'plane' | 'none'). Overridden by per-test case `gridMode`. */
   gridMode?: GridMode;
   /** Custom mapping for matrix grid cell representation and color-coding. */
   gridMapping?: GridMapping;
@@ -337,23 +339,30 @@ export function renderInputBlock(
           console.log();
         } else {
           const resolvedGridMode = testGridMode ?? suiteGridMode ?? "auto";
-          const effectiveMode = resolvedGridMode === "auto" ? detectGridMode(rawVal) : resolvedGridMode;
-          const effectiveGridMapping = testGridMapping ?? suiteGridMapping;
-          const modeColor =
-            effectiveMode === "board" ? chalk.hex("#ffeaa7") :
-            effectiveMode === "maze" ? chalk.hex("#00cec9") :
-            effectiveMode === "binary" ? chalk.hex("#55efc4") :
-            effectiveMode === "sudoku" ? chalk.hex("#fdcb6e") :
-            effectiveMode === "chess" ? chalk.hex("#f1c40f") :
-            chalk.cyan;
+          if (resolvedGridMode === "plane" && isPointList(rawVal)) {
+            const modeLabel = `${chalk.gray("mode: ")}${chalk.cyan("plane")}`;
+            console.log(`${chalk.gray(`${pName} (${rawVal.length} pts · `)}${modeLabel}${chalk.gray("):")}`);
+            console.log(indentAll(planeToString(rawVal), 2));
+            console.log();
+          } else {
+            const effectiveMode = resolvedGridMode === "auto" ? detectGridMode(rawVal) : resolvedGridMode;
+            const effectiveGridMapping = testGridMapping ?? suiteGridMapping;
+            const modeColor =
+              effectiveMode === "board" ? chalk.hex("#ffeaa7") :
+              effectiveMode === "maze" ? chalk.hex("#00cec9") :
+              effectiveMode === "binary" ? chalk.hex("#55efc4") :
+              effectiveMode === "sudoku" ? chalk.hex("#fdcb6e") :
+              effectiveMode === "chess" ? chalk.hex("#f1c40f") :
+              chalk.cyan;
 
-          const modeLabel = resolvedGridMode === "auto"
-            ? `${chalk.gray("auto: ")}${modeColor(effectiveMode)}`
-            : `${chalk.gray("mode: ")}${modeColor(resolvedGridMode)}`;
+            const modeLabel = resolvedGridMode === "auto"
+              ? `${chalk.gray("auto: ")}${modeColor(effectiveMode)}`
+              : `${chalk.gray("mode: ")}${modeColor(resolvedGridMode)}`;
 
-          console.log(`${chalk.gray(`${pName} (${rawVal.length}x${rawVal[0].length} · `)}${modeLabel}${chalk.gray("):")}`);
-          console.log(indentAll(matrixToString(rawVal, { mode: resolvedGridMode, gridMapping: effectiveGridMapping }), 2));
-          console.log();
+            console.log(`${chalk.gray(`${pName} (${rawVal.length}x${rawVal[0].length} · `)}${modeLabel}${chalk.gray("):")}`);
+            console.log(indentAll(matrixToString(rawVal, { mode: resolvedGridMode, gridMapping: effectiveGridMapping }), 2));
+            console.log();
+          }
         }
       } else if (rawVal instanceof GraphNode) {
         console.log(graphToString(rawVal, pName, resolvedDirected));
