@@ -263,8 +263,12 @@ The CLI (`pnpm new`) lets you pick from these templates at creation time:
      const minQ = new MinPriorityQueue();
      const maxQ = new MaxPriorityQueue();
 
-     // Objects with custom priority callback (LeetCode style)
-     const pq = new MinPriorityQueue<{ val: number }>({ priority: (x) => x.val });
+     // 1-arg priority callback (LeetCode / NeetCode v5+ style) or options object
+     const pq1 = new MinPriorityQueue((e: number[]) => e[0]);
+     const pq2 = new MinPriorityQueue<{ val: number }>({ priority: (x) => x.val });
+
+     // 2-arg comparator
+     const pq3 = new PriorityQueue<[number, number]>((a, b) => a[1] - b[1]);
      ```
    - **NeetCode.io Compatibility**: Includes a compact copy-paste snippet in comments for environments without built-in priority queue support.
 

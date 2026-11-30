@@ -15,29 +15,51 @@
 
 export type PriorityQueueComparator<T> = (a: T, b: T) => number;
 
+export type PriorityQueueGetCompareValue<T> = (element: T) => number | string;
+
 export type PriorityQueueOptions<T> =
   | PriorityQueueComparator<T>
+  | PriorityQueueGetCompareValue<T>
   | {
       compare?: PriorityQueueComparator<T>;
-      priority?: (element: T) => number;
+      priority?: (element: T) => number | string;
     };
+
+function buildPriorityComparator<T>(
+  getPriority: (element: T) => number | string,
+  isMin: boolean,
+): PriorityQueueComparator<T> {
+  return isMin
+    ? (a, b) => {
+        const va = getPriority(a);
+        const vb = getPriority(b);
+        return va < vb ? -1 : va > vb ? 1 : 0;
+      }
+    : (a, b) => {
+        const va = getPriority(a);
+        const vb = getPriority(b);
+        return va > vb ? -1 : va < vb ? 1 : 0;
+      };
+}
 
 function resolveCompare<T>(
   options?: PriorityQueueOptions<T>,
   isMin: boolean = true,
 ): PriorityQueueComparator<T> {
   if (typeof options === "function") {
-    return options;
+    // 1-arg callback like `(entry) => entry[0]` is a @datastructures-js/priority-queue
+    // getCompareValue selector; 2-arg `(a, b) => a - b` is a direct comparator.
+    if (options.length <= 1) {
+      return buildPriorityComparator(options as PriorityQueueGetCompareValue<T>, isMin);
+    }
+    return options as PriorityQueueComparator<T>;
   }
   if (options && typeof options === "object") {
     if (options.compare) {
       return options.compare;
     }
     if (options.priority) {
-      const getPriority = options.priority;
-      return isMin
-        ? (a, b) => getPriority(a) - getPriority(b)
-        : (a, b) => getPriority(b) - getPriority(a);
+      return buildPriorityComparator(options.priority, isMin);
     }
   }
   // Default comparator for primitives
