@@ -42,8 +42,9 @@ function coinChange_BFS(coins: number[], amount: number): number {
 // space: O(A)
 // Bottom-Up + tabulation
 function coinChange_BUT(coins: number[], amount: number): number {
-  const dp = Array(amount + 1).fill(Infinity);
 
+  // amount + 1 acts like infinity
+  const dp = Array(amount + 1).fill(amount + 1);
   dp[0] = 0;
 
   for (let amt = 1; amt <= amount; amt++) {
@@ -53,7 +54,7 @@ function coinChange_BUT(coins: number[], amount: number): number {
     }
   }
 
-  return dp[amount] !== Infinity ? dp[amount] : -1;
+  return dp[amount] > amount ? -1 : dp[amount];
 }
 
 const cases: TestCase<typeof coinChange_BUT>[] = [
