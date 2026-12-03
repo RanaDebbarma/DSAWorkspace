@@ -7,7 +7,7 @@ function removeDuplicates(nums: number[]): number {
   for (let i = 1; i < n; i++) {
     if (nums[i] === nums[i - (duplicates + 1)]) duplicates++;
     else if (duplicates > 0) {
-      [nums[i], nums[i - duplicates]] = [nums[i - duplicates], nums[i]];
+      nums[i - duplicates] = nums[i];
     }
   }
 
