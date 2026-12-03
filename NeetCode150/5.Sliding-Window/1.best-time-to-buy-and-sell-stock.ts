@@ -1,4 +1,6 @@
-import { runTests } from "#functions/code-tester.js";
+import { runTests, TestCase } from "#functions/code-tester.js";
+
+// LeetCode 121
 
 // const myFunc = function maxProfit(prices: number[]): number {
 // let max = 0;
@@ -33,7 +35,20 @@ const myFunc = function maxProfit(prices: number[]): number {
   return maxProfit;
 };
 
-runTests(myFunc, [
+// my soln
+function maxProfit(prices: number[]): number {
+  let buy = prices[0];
+  let max = 0;
+
+  for (const price of prices) {
+    if (price < buy) buy = price;
+    else max = Math.max(max, price - buy);
+  }
+
+  return max;
+}
+
+const cases: TestCase<typeof maxProfit>[] = [
   // Leetcode
   { input: [[7, 1, 5, 3, 6, 4]], output: 5 },
   { input: [[7, 6, 4, 3, 1]], output: 0 },
@@ -41,4 +56,6 @@ runTests(myFunc, [
   // Neetcode
   { input: [[10, 1, 5, 6, 7, 1]], output: 6 },
   { input: [[10, 8, 7, 5, 2]], output: 0 },
-]);
+];
+
+runTests(maxProfit, cases);
