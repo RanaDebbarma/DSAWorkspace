@@ -69,7 +69,29 @@ const myFunc = function lengthOfLongestSubstring(s: string): number {
 //   return maxLength;
 // };
 
-runTests(myFunc, [
+function lengthOfLongestSubstring(s: string): number {
+  const n = s.length;
+  const lastSeen = new Int32Array(128).fill(-1);
+  let maxLen = 0;
+  let start = 0;
+
+  for (let end = 0; end < n; end++) {
+    const code = s.charCodeAt(end);
+
+    // Jump start directly past the previous occurrence 
+    // if it's inside the current window
+    if (lastSeen[code] >= start) {
+      start = lastSeen[code] + 1;
+    }
+
+    maxLen = Math.max(maxLen, end - start + 1);
+    lastSeen[code] = end;
+  }
+
+  return maxLen;
+}
+
+runTests(lengthOfLongestSubstring, [
   // Leetcode
   { input: ["abcabcbb"], output: 3 }, // "abc" or "bca" or "cab"
   { input: ["bbbbb"], output: 1 }, // "b"
