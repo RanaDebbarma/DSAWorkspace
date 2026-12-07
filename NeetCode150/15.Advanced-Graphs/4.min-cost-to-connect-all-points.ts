@@ -224,6 +224,18 @@ const cases: TestCase<typeof minCostConnectPoints>[] = [
     ],
     output: 10,
   },
+  {
+    name: "Edge-case",
+    input: [
+      [
+        [0, 8],
+        [1, 0],
+        [8, 8],
+        [0, 0],
+      ],
+    ],
+    output: 17,
+  },
 ];
 
 runTests(minCostConnectPoints_OPT, cases, { gridMode: "plane" });
