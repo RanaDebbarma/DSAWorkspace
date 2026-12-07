@@ -68,6 +68,41 @@ function findCheapestPrice(
   return -1;
 }
 
+// Time: O(E * (K + 1))
+// Space: O(V)
+// Bellman-Ford's Algorithm
+function findCheapestPrice_OPT(
+  n: number,
+  flights: number[][],
+  src: number,
+  dst: number,
+  k: number,
+): number {
+  // Minimum price to reach each node.
+  let minPrice = Array(n).fill(Infinity);
+  minPrice[src] = 0;
+
+  // At most K stops means at most K + 1 flights.
+  const maxFlights = k + 1;
+
+  for (let i = 0; i < maxFlights; i++) {
+    // Snapshot previous distances to limit this round to one extra flight.
+    const tmp = [...minPrice];
+
+    for (const [from, to, price] of flights) {
+      if (minPrice[from] === Infinity) continue;
+
+      // Relax edge using the previous round's distances.
+      tmp[to] = Math.min(tmp[to], minPrice[from] + price);
+    }
+
+    // Commit updates after processing all edges.
+    minPrice = tmp;
+  }
+
+  return minPrice[dst] === Infinity ? -1 : minPrice[dst];
+}
+
 const cases: TestCase<typeof findCheapestPrice>[] = [
   {
     input: [
@@ -132,5 +167,5 @@ const cases: TestCase<typeof findCheapestPrice>[] = [
   },
 ];
 
-runTests(findCheapestPrice, cases);
-runCompare([findCheapestPrice], cases);
+runTests(findCheapestPrice_OPT, cases);
+runCompare([findCheapestPrice, findCheapestPrice_OPT], cases);
