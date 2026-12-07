@@ -22,9 +22,6 @@ function insert(intervals: number[][], newInterval: number[]): number[][] {
     i++;
   }
 
-  console.log(result);
-  console.log(newInterval);
-
   // Insert the merged interval.
   result.push(newInterval);
 
