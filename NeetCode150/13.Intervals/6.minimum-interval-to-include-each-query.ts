@@ -2,11 +2,12 @@ import { runCompare, runTests, TestCase } from "#functions/code-tester.js";
 
 // LeetCode 1851
 
-// Time: O(m * n) where m is number of queries
+// Time: O(n * m)
 // Space: O(n + m)
 function minInterval(intervals: number[][], queries: number[]): number[] {
   const n = intervals.length;
-  const result = Array(n).fill(-1);
+  const m = queries.length;
+  const result = Array(m).fill(-1);
 
   intervals.sort((a, b) => a[0] - b[0]);
 
@@ -57,6 +58,18 @@ const cases: TestCase<typeof minInterval>[] = [
       [2, 19, 5, 22],
     ],
     output: [2, -1, 4, 6],
+  },
+  {
+    input: [
+      [
+        [1, 3],
+        [2, 3],
+        [3, 7],
+        [6, 6],
+      ],
+      [2, 3, 1, 7, 6, 8],
+    ],
+    output: [2, 2, 3, 5, 1, -1],
   },
 ];
 
