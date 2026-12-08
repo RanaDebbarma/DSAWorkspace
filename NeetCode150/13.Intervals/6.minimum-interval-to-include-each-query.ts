@@ -1,10 +1,11 @@
+import { MinPriorityQueue } from "#ds/heap.js";
 import { runCompare, runTests, TestCase } from "#functions/code-tester.js";
 
 // LeetCode 1851
 
 // Time: O(n * m)
 // Space: O(n + m)
-function minInterval(intervals: number[][], queries: number[]): number[] {
+function minInterval_BF(intervals: number[][], queries: number[]): number[] {
   const n = intervals.length;
   const m = queries.length;
   const result = Array(m).fill(-1);
@@ -34,7 +35,56 @@ function minInterval(intervals: number[][], queries: number[]): number[] {
   return result;
 }
 
-const cases: TestCase<typeof minInterval>[] = [
+// Time: O(n log n + m log m)
+// Space: O(n + m)
+function minInterval_OPT(intervals: number[][], queries: number[]): number[] {
+  const n = intervals.length;
+  const m = queries.length;
+  const result = Array(m).fill(-1);
+
+  // Sort intervals by starting point.
+  intervals.sort((a, b) => a[0] - b[0]);
+
+  // Store queries alongside their original indices.
+  const sortedQueries: [number, number][] = queries.map((query, i) => [
+    query,
+    i,
+  ]);
+
+  // Process queries in ascending order.
+  sortedQueries.sort((a, b) => a[0] - b[0]);
+
+  // Min-heap ordered by interval length.
+  // Each entry: [interval length, right endpoint].
+  const minHeap = new MinPriorityQueue((entry: [number, number]) => entry[0]);
+
+  let intervalIndex = 0;
+
+  for (const [query, originalIdx] of sortedQueries) {
+    // Add all intervals that have started by the current query.
+    while (intervalIndex < n && intervals[intervalIndex][0] <= query) {
+      const [left, right] = intervals[intervalIndex];
+      const length = right - left + 1;
+
+      minHeap.enqueue([length, right]);
+      intervalIndex++;
+    }
+
+    // Remove intervals that have already expired.
+    while (!minHeap.isEmpty() && minHeap.front()![1] < query) {
+      minHeap.dequeue();
+    }
+
+    // The smallest remaining interval is the optimal answer.
+    if (!minHeap.isEmpty()) {
+      result[originalIdx] = minHeap.front()![0];
+    }
+  }
+
+  return result;
+}
+
+const cases: TestCase<typeof minInterval_OPT>[] = [
   {
     input: [
       [
@@ -73,5 +123,5 @@ const cases: TestCase<typeof minInterval>[] = [
   },
 ];
 
-runTests(minInterval, cases, { visualizeInput: false, showHint: false });
-runCompare([minInterval], cases);
+runTests(minInterval_OPT, cases, { visualizeInput: false, showHint: false });
+runCompare([minInterval_BF, minInterval_OPT], cases);
