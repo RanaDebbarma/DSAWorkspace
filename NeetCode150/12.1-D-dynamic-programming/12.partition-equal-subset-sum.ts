@@ -1,4 +1,5 @@
 import { runCompare, runTests, TestCase } from "#functions/code-tester.js";
+import { stressCases } from "#utils/gen.js";
 
 // LeetCode 416
 
@@ -154,33 +155,26 @@ function canPartition_KS(nums: number[]): boolean {
   return dp[target];
 }
 
-function generateInput(len: number) {
-  const range = { min: 1, max: 100 };
-  return Array.from({ length: len }, () =>
-    Math.floor(Math.random() * (range.max - range.min) + range.min),
-  );
-}
-
-const bigInput1 = generateInput(40);
-const bigInput2 = generateInput(40);
-
 const cases: TestCase<typeof canPartition_BUT>[] = [
   { input: [[1, 5, 11, 5]], output: true },
   { input: [[1, 2, 3, 5]], output: false },
   { input: [[1, 2, 3, 4]], output: true },
   { input: [[1, 2, 3, 4, 5]], output: false },
 
-  // big input
-  {
-    input: [bigInput1],
-    output: canPartition_KS(bigInput1),
-    showStringInput: false,
-  },
-  {
-    input: [bigInput2],
-    output: canPartition_KS(bigInput2),
-    showStringInput: false,
-  },
+  ...stressCases(
+    2,
+    canPartition_KS,
+    (rng, idx): [number[]] => {
+      const len = 27;
+      return [
+        rng.array(len, (i) => {
+          let output = idx === 0 ? i + 1 : len - i;
+          return output;
+        }),
+      ];
+    },
+    { baseSeed: 7, showStringInput: false },
+  ),
 ];
 
 runTests(canPartition_KS, cases);
