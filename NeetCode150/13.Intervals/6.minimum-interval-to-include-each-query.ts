@@ -66,10 +66,7 @@ function minInterval_OPT(intervals: number[][], queries: number[]): number[] {
 
     // Lazy deletion: pop only expired intervals at the top (right < query).
     // Deeper expired intervals can stay until they reach the top.
-    while (
-      !minHeap.isEmpty() &&
-      minHeap.front()![1] < query
-    ) {
+    while (!minHeap.isEmpty() && minHeap.front()![1] < query) {
       minHeap.dequeue();
     }
 
@@ -82,6 +79,28 @@ function minInterval_OPT(intervals: number[][], queries: number[]): number[] {
   return result;
 }
 
+function makeBigCase(n: number, m: number): TestCase<typeof minInterval_OPT> {
+  let seed = 42;
+  const rand = (max: number) => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed % max;
+  };
+
+  const intervals = Array.from({ length: n }, () => {
+    const l = rand(10_000);
+    return [l, l + rand(500)];
+  });
+  const queries = Array.from({ length: m }, () => rand(10_500));
+
+  return {
+    input: [intervals, queries],
+    output: minInterval_BF(
+      intervals.map((x) => [...x]),
+      [...queries],
+    ),
+    showStringInput: false,
+  };
+}
 
 const cases: TestCase<typeof minInterval_OPT>[] = [
   {
@@ -120,7 +139,12 @@ const cases: TestCase<typeof minInterval_OPT>[] = [
     ],
     output: [2, 2, 3, 5, 1, -1],
   },
+  makeBigCase(500, 500),
 ];
 
-runTests(minInterval_OPT, cases, { visualizeInput: false, showHint: false });
+runTests(minInterval_OPT, cases, {
+  visualizeInput: false,
+  showHint: false,
+  hideBigOutput: true,
+});
 runCompare([minInterval_BF, minInterval_OPT], cases);
