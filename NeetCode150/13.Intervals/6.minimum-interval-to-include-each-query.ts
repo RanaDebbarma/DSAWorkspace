@@ -1,5 +1,6 @@
 import { MinPriorityQueue } from "#ds/heap.js";
 import { runCompare, runTests, TestCase } from "#functions/code-tester.js";
+import { stressCases } from "#utils/gen.js";
 
 // LeetCode 1851
 
@@ -79,29 +80,6 @@ function minInterval_OPT(intervals: number[][], queries: number[]): number[] {
   return result;
 }
 
-function makeBigCase(n: number, m: number): TestCase<typeof minInterval_OPT> {
-  let seed = 42;
-  const rand = (max: number) => {
-    seed = (seed * 1664525 + 1013904223) >>> 0;
-    return seed % max;
-  };
-
-  const intervals = Array.from({ length: n }, () => {
-    const l = rand(10_000);
-    return [l, l + rand(500)];
-  });
-  const queries = Array.from({ length: m }, () => rand(10_500));
-
-  return {
-    input: [intervals, queries],
-    output: minInterval_BF(
-      intervals.map((x) => [...x]),
-      [...queries],
-    ),
-    showStringInput: false,
-  };
-}
-
 const cases: TestCase<typeof minInterval_OPT>[] = [
   {
     input: [
@@ -139,7 +117,15 @@ const cases: TestCase<typeof minInterval_OPT>[] = [
     ],
     output: [2, 2, 3, 5, 1, -1],
   },
-  makeBigCase(500, 500),
+  ...stressCases(
+    1,
+    minInterval_OPT,
+    (rng): [number[][], number[]] => [
+      rng.intervals(3000, 1, 10_000, { minLen: 0, maxLen: 500 }),
+      rng.array(3000, () => rng.int(1, 10_500)),
+    ],
+    { name: "Stress 3000x3000", baseSeed: 42, showStringInput: false },
+  ),
 ];
 
 runTests(minInterval_OPT, cases, {

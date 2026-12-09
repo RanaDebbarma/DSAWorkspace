@@ -24,6 +24,7 @@ src/                      # Core infrastructure files
 │   ├── console-capture.ts # Intercepts console.log calls during test execution
 │   ├── diff.ts           # Structured/colored console diff rendering
 │   ├── display.ts        # Serialization, parameter parsing, visual formatters (facade)
+│   ├── gen.ts            # Seeded PRNG & DSA input generator toolkit (stressCase, stressCases)
 │   ├── testcase-parser.ts # LeetCode testcase parser facade (re-exports parser/*)
 │   ├── title-helper.ts   # Kebab-case title formatting + camelCase derivation
 │   ├── parser/           # Modular testcase parser sub-modules
@@ -485,5 +486,44 @@ runTests(fn, [{ input: [...], output: [...], compare: compareUnorderedArrays }])
 
 // NOTE: smartCompare automatically handles 2D primitive arrays (Group Anagrams, 3Sum) out of the box.
 ```
+
+---
+
+### Stress Testing & Big Input Generators (`#utils/gen.js`)
+
+Use `createRng`, `stressCase`, and `stressCases` to generate deterministic large test cases and validate optimal solutions against a brute-force reference (`refFn`):
+
+```typescript
+import { runTests, runCompare } from "#functions/code-tester.js";
+import { stressCase, stressCases } from "#utils/gen.js";
+
+const tests = [
+  // Single stress test case (seed defaults to 42)
+  stressCase(
+    solve_BF,
+    (rng) => [
+      rng.intervals(3000, 1, 10_000, { minLen: 0, maxLen: 500 }),
+      rng.array(3000, () => rng.int(1, 10_500)),
+    ],
+    { name: "Stress 3000x3000", seed: 42, showStringInput: false },
+  ),
+
+  // Batch of 3 stress cases using seeds 100, 101, 102
+  ...stressCases(
+    3,
+    solve_BF,
+    (rng, i) => [
+      rng.intervals(500 * (i + 1), 1, 10_000),
+      rng.array(500 * (i + 1), () => rng.int(1, 10_500)),
+    ],
+    { name: "Stress", baseSeed: 100, showStringInput: false },
+  ),
+];
+
+runTests(solve_OPT, tests, { hideBigOutput: true });
+runCompare([solve_BF, solve_OPT], tests);
+```
+
+Available `createRng(seed)` helpers: `int`, `bool`, `pick`, `shuffle`, `sample`, `array`, `sortedArray`, `permutation`, `string`, `matrix`, `intervals`, `graphEdges`, `treeArray`, `tree`, and `linkedList`.
 
 ---
