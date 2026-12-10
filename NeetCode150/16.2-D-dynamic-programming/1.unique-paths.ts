@@ -1,4 +1,5 @@
 import { runCompare, runTests, TestCase } from "#functions/code-tester.js";
+import { serializeForDisplay } from "#utils/display.js";
 
 // LeetCode 62
 
@@ -65,7 +66,31 @@ function uniquePaths_BUTP(m: number, n: number): number {
     }
   }
 
+  // console.log(serializeForDisplay(dp)); // visualize
+
   return dp[0][0];
+}
+
+// Time: O(m * n)
+// Space: O(n)
+// Bottom-up DP (Space Optimized)
+function uniquePaths_SO(m: number, n: number): number {
+  // First row: each cell has exactly one path from the starting position.
+  const dp = Array(n).fill(1);
+
+  // Process remaining rows using the same 1D array.
+  for (let r = 1; r < m; r++) {
+    for (let c = 1; c < n; c++) {
+      // dp[c] holds paths from above (previous row).
+      // dp[c - 1] holds paths from the left (current row).
+      dp[c] += dp[c - 1];
+    }
+
+    // console.log(serializeForDisplay(dp)); // visualize
+  }
+
+  // Return the number of paths to the destination.
+  return dp[n - 1];
 }
 
 const cases: TestCase<typeof uniquePaths_BUT>[] = [
@@ -75,5 +100,8 @@ const cases: TestCase<typeof uniquePaths_BUT>[] = [
   { input: [3, 3], output: 6 },
 ];
 
-runTests(uniquePaths_BUTP, cases);
-runCompare([uniquePaths_TDM, uniquePaths_BUT, uniquePaths_BUTP], cases);
+runTests(uniquePaths_SO, cases);
+runCompare(
+  [uniquePaths_TDM, uniquePaths_BUT, uniquePaths_BUTP, uniquePaths_SO],
+  cases,
+);
