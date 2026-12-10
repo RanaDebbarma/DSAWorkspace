@@ -3,9 +3,10 @@ import { serializeForDisplay } from "#utils/display.js";
 
 // LeetCode 62
 
+// ─────────────────────────────────────────────────────────────────────────────────
+// Top-Down Memo
 // Time: O(m * n)
 // Space: O(m * n)
-// Top-Down Memo
 function uniquePaths_TDM(m: number, n: number): number {
   const memo = Array.from({ length: m }, () => Array(n).fill(0));
 
@@ -24,9 +25,10 @@ function uniquePaths_TDM(m: number, n: number): number {
   }
 }
 
+// ─────────────────────────────────────────────────────────────────────────────────
+// Bottom-up DP (Tabulation)
 // Time: O(m * n)
 // Space: O(m * n)
-// Bottom-up DP (Tabulation)
 function uniquePaths_BUT(m: number, n: number): number {
   // dp[r][c] = number of unique paths from (r, c) to destination.
   const dp = Array.from({ length: m }, () => Array(n).fill(0));
@@ -53,9 +55,10 @@ function uniquePaths_BUT(m: number, n: number): number {
   return dp[0][0];
 }
 
+// ─────────────────────────────────────────────────────────────────────────────────
+// Bottom-up tabulation [with padding]
 // Time: O(m * n)
 // Space: O(m * n)
-// Bottom-up tabulation [with padding]
 function uniquePaths_BUTP(m: number, n: number): number {
   const dp = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
   dp[m - 1][n - 1] = 1;
@@ -71,9 +74,10 @@ function uniquePaths_BUTP(m: number, n: number): number {
   return dp[0][0];
 }
 
+// ─────────────────────────────────────────────────────────────────────────────────
+// Bottom-up DP (Space Optimized)
 // Time: O(m * n)
 // Space: O(n)
-// Bottom-up DP (Space Optimized)
 function uniquePaths_SO(m: number, n: number): number {
   // First row: each cell has exactly one path from the starting position.
   const dp = Array(n).fill(1);
@@ -93,6 +97,7 @@ function uniquePaths_SO(m: number, n: number): number {
   return dp[n - 1];
 }
 
+// ─────────────────────────────────────────────────────────────────────────────────
 const cases: TestCase<typeof uniquePaths_BUT>[] = [
   { input: [3, 7], output: 28 },
   { input: [3, 2], output: 3 },
