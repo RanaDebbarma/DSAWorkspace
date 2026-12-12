@@ -1,4 +1,4 @@
-# DSAWorkspace
+# dsa-workspace
 
 A local TypeScript practice, testing, and benchmarking environment for LeetCode and NeetCode problems. Write your solution, drop in test cases, and run directly with `tsx` — with automatic input cloning, structural comparators, and ASCII visualizers out of the box.
 
