@@ -131,6 +131,7 @@ export function runCompare<F extends (...args: any[]) => any>(
   const pctHeaderTitle = compareMode === "faster" ? "Faster" : compareMode === "slower" ? "Slower" : "vs [1]";
   const fnLabelMode = resolveFnLabelMode(options.fnLabel, {
     maxNameLen,
+    testCount: tests.length,
     termCols,
     showComparisonCol,
     summaryOnly,

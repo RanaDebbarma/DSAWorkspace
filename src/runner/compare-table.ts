@@ -26,6 +26,7 @@ export function resolveFnLabelMode(
   fnLabel: FnLabelMode | undefined,
   params?: {
     maxNameLen: number;
+    testCount: number;
     termCols: number;
     showComparisonCol: boolean;
     summaryOnly: boolean;
@@ -36,7 +37,8 @@ export function resolveFnLabelMode(
   }
   if (params) {
     // Exact fixed width of Pass/Avg/Total (+ Faster) + table borders & padding
-    const fixedSummaryCols = params.showComparisonCol ? 46 : 33;
+    const wPass = Math.max(4, `${params.testCount}/${params.testCount}`.length);
+    const fixedSummaryCols = (params.showComparisonCol ? 42 : 29) + wPass;
     const fitsSummary = params.maxNameLen + fixedSummaryCols <= params.termCols;
     const fitsTestRow = params.summaryOnly || params.maxNameLen + 26 <= params.termCols;
     if (!fitsSummary || !fitsTestRow) {
@@ -209,24 +211,31 @@ export function renderCompareSummaryTable(params: {
 
   const fullOtherCols = [wPass, wAvg, wTot, ...(showComparisonCol ? [wPct] : [])];
   const midOtherCols = [wPass, wTot, ...(showComparisonCol ? [wPct] : [])];
+  const compactOtherCols = [wTot, ...(showComparisonCol ? [wPct] : [])];
   const measureOtherWidth = (other: number[]) => other.reduce((sum, w) => sum + w + 3, 0) + 1;
 
   const minFnCols = fnLabelMode === "number" ? wFn : Math.min(wFn, 8);
   const fullOtherColsWidth = measureOtherWidth(fullOtherCols);
   const midOtherColsWidth = measureOtherWidth(midOtherCols);
+  const compactOtherColsWidth = measureOtherWidth(compactOtherCols);
 
-  const layoutMode: "full" | "mid" | "narrow" =
+  const layoutMode: "full" | "mid" | "compact" | "narrow" =
     minFnCols + 3 + fullOtherColsWidth <= termCols
       ? "full"
       : minFnCols + 3 + midOtherColsWidth <= termCols
         ? "mid"
-        : "narrow";
-
-  const colMetricHeader = showComparisonCol ? pctHeaderTitle : "Total";
-  const wMetric = showComparisonCol ? wPct : wTot;
+        : minFnCols + 3 + compactOtherColsWidth <= termCols
+          ? "compact"
+          : "narrow";
 
   const currentOtherCols =
-    layoutMode === "full" ? fullOtherCols : layoutMode === "mid" ? midOtherCols : [wMetric];
+    layoutMode === "full"
+      ? fullOtherCols
+      : layoutMode === "mid"
+        ? midOtherCols
+        : layoutMode === "compact"
+          ? compactOtherCols
+          : [wTot];
   const currentOtherColsWidth = measureOtherWidth(currentOtherCols);
   const maxPossibleFn = termCols - currentOtherColsWidth - 3;
   if (fnLabelMode === "name" && wFn > maxPossibleFn && maxPossibleFn >= 8) {
@@ -243,19 +252,13 @@ export function renderCompareSummaryTable(params: {
   console.log(`${chalk.bold.bgBlue.white(" SUMMARY ")}`);
   console.log(topBorder);
 
-  const headerParts =
-    layoutMode === "narrow"
-      ? [
-          chalk.gray(padEndVisible(colFnHeader, wFn)),
-          chalk.gray(padStartVisible(colMetricHeader, wMetric)),
-        ]
-      : [
-          chalk.gray(padEndVisible(colFnHeader, wFn)),
-          chalk.gray(padStartVisible("Pass", wPass)),
-          ...(layoutMode === "full" ? [chalk.gray(padStartVisible("Avg", wAvg))] : []),
-          chalk.gray(padStartVisible("Total", wTot)),
-          ...(showComparisonCol ? [chalk.gray(padStartVisible(pctHeaderTitle, wPct))] : []),
-        ];
+  const headerParts = [
+    chalk.gray(padEndVisible(colFnHeader, wFn)),
+    ...(layoutMode === "full" || layoutMode === "mid" ? [chalk.gray(padStartVisible("Pass", wPass))] : []),
+    ...(layoutMode === "full" ? [chalk.gray(padStartVisible("Avg", wAvg))] : []),
+    chalk.gray(padStartVisible("Total", wTot)),
+    ...(layoutMode !== "narrow" && showComparisonCol ? [chalk.gray(padStartVisible(pctHeaderTitle, wPct))] : []),
+  ];
   console.log(borderColor("│ ") + headerParts.join(borderColor(" │ ")) + borderColor(" │"));
   console.log(midBorder);
 
@@ -296,20 +299,13 @@ export function renderCompareSummaryTable(params: {
     const relContent = allPassed ? (relTrimmed.length > 0 ? relTrimmed : "—") : "FAIL";
     const badgeStr = fastest ? "  " + fastestBadge : (showFastestBadge ? "   " : "");
     const fullText = (fastest ? chalk.yellow(relContent) : (allPassed ? chalk.hex("#888888")(relContent) : chalk.red(relContent))) + badgeStr;
-    const metricCell = showComparisonCol
-      ? padStartVisible(fullText, wPct)
-      : padStartVisible(chalk.gray(totStr), wTot);
-
-    const rowParts =
-      layoutMode === "narrow"
-        ? [fnCell, metricCell]
-        : [
-            fnCell,
-            padStartVisible(passColor(passedStr), wPass),
-            ...(layoutMode === "full" ? [padStartVisible(chalk.gray(avgStr), wAvg)] : []),
-            padStartVisible(chalk.gray(totStr), wTot),
-            ...(showComparisonCol ? [padStartVisible(fullText, wPct)] : []),
-          ];
+    const rowParts = [
+      fnCell,
+      ...(layoutMode === "full" || layoutMode === "mid" ? [padStartVisible(passColor(passedStr), wPass)] : []),
+      ...(layoutMode === "full" ? [padStartVisible(chalk.gray(avgStr), wAvg)] : []),
+      padStartVisible(allPassed ? chalk.gray(totStr) : chalk.red(totStr), wTot),
+      ...(layoutMode !== "narrow" && showComparisonCol ? [padStartVisible(fullText, wPct)] : []),
+    ];
     console.log(borderColor("│ ") + rowParts.join(borderColor(" │ ")) + borderColor(" │"));
   }
 
