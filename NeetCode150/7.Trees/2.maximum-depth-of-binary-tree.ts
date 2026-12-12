@@ -1,4 +1,4 @@
-import { runTests } from "#functions/code-tester.js";
+import { runTests } from "#runner";
 import { createBinaryTree, TreeNode } from "#ds/tree.js";
 
 // LeetCode 104

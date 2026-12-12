@@ -1,4 +1,4 @@
-import { runTests } from "#functions/code-tester.js";
+import { runTests } from "#runner";
 
 function validPalindrome(s: string): boolean {
   let l = 0;

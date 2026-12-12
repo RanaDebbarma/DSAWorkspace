@@ -30,7 +30,7 @@ This repository is a local TypeScript practice and testing framework for LeetCod
 TypeScript path aliases are configured in `package.json` and `tsconfig.json`:
 
 ```typescript
-import { runTests, runClassTests, runCompare } from "#functions/code-tester.js";
+import { runTests, runClassTests, runCompare } from "#runner";
 import { TreeNode, createBinaryTree } from "#ds/tree.js";
 import { ListNode, createLinkedList, createCyclicLinkedList } from "#ds/linked-list.js";
 import { GraphNode, createGraph } from "#ds/graph.js";
@@ -44,7 +44,7 @@ import { smartCompare, compareUnorderedArrays } from "#utils/compare.js";
 
 ### 1. Standard Function Problems (`runTests`)
 ```typescript
-import { runTests } from "#functions/code-tester.js";
+import { runTests } from "#runner";
 
 function solve(...): ReturnType { ... }
 
@@ -67,14 +67,18 @@ runTests(solve, [
   // showHint?: boolean;         // Default: true (shows index mismatch hint)
   // rawOutput?: boolean | number; // Default: false (Node raw inspect without green color; wraps arrays across lines cleanly)
   // hideBigOutput?: boolean | number | "omit"; // Default: false (hides large outputs with <hidden (N items)> badge or omits them)
-  // gridMode?: GridMode;        // 'auto' | 'board' | 'maze' | 'binary' | 'sudoku' | 'numeric' | 'none'
+  // hideOutput?: boolean | "omit"; // Default: false (hides output across all test cases, or "omit" to remove line)
+  // showOutput?: boolean;       // Default: true (when false, suppresses output display)
+  // isDirected?: boolean;       // Explicitly set graph direction (true/false) across suite
+  // reverseEdges?: boolean;     // Flip edge direction in graph visualizations (swaps u↔v)
+  // gridMode?: GridMode;        // 'auto' | 'board' | 'maze' | 'binary' | 'sudoku' | 'numeric' | 'chess' | 'plane' | 'none'
   // gridMapping?: GridMapping;  // Custom cell mapping & color-coding, e.g. { 2147483647: { label: "INF", color: "#74b9ff" }, [-1]: { label: "W", color: "#ff7675" }, 0: { label: "T", color: "#f1c40f" } }
 });
 ```
 
 ### 2. Class Design / Interactive OOP Problems (`runClassTests`)
 ```typescript
-import { runClassTests } from "#functions/code-tester.js";
+import { runClassTests } from "#runner";
 
 class MyClass { ... }
 
@@ -89,7 +93,7 @@ runClassTests(MyClass, [
 
 ### 3. Comparing Multiple Implementations (`runCompare` / `runTests`)
 ```typescript
-import { runCompare, runTests } from "#functions/code-tester.js";
+import { runCompare, runTests } from "#runner";
 
 function solve_BF(...): ReturnType { ... }
 function solve_DP(...): ReturnType { ... }
@@ -105,7 +109,7 @@ runTests([solve_BF, solve_DP, solve_Optimal], tests);
 // runCompare runs all functions side-by-side with compact timing comparison:
 runCompare([solve_BF, solve_DP, solve_Optimal], tests, {
   // CompareOptions (all optional):
-  // fnLabel?: "both" | "number" | "name"; // Default: dynamic ("name" when table fits in terminal columns, "number" when narrow)
+  // fnLabel?: "both" | "number" | "name"; // Default: "name" (collapses summary table to 2 columns on narrow terminals)
   // summaryOnly?: boolean;  // Default: true (when false, prints per-test execution rows with inputs and timings)
   // showStringInput?: boolean; // Default: true (when false, omits inline input values)
   // showHeader?: boolean;   // Default: dynamic (false when function names fit directly in the summary table, true when numbers [1] are used as a legend)
@@ -154,4 +158,7 @@ runCompare([solve_BF, solve_DP, solve_Optimal], tests, {
 7. **JIT Warmup & Dual-Pass Benchmarking (`runCompare`)**:
    * Pre-warms every candidate function across test inputs to eliminate V8 JIT compilation tier-up and cold-start bias.
    * Executes symmetric forward and reverse passes (`(t1 + t2) / 2`) to neutralize execution order and CPU cache bias. (Note: `runTests` runs each test once without warmup to reflect raw first-run execution).
+
+8. **Stress Testing & Input Generators (`#utils/gen.js`)**:
+   * `createRng(seed)`, `stressCase(refFn, genFn, opts)`, and `stressCases(count, refFn, genFn, opts)` generate deterministic large inputs and validate optimal solutions against a brute-force reference.
 

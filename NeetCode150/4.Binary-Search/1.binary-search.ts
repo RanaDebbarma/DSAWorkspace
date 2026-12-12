@@ -1,4 +1,4 @@
-import { runTests } from "#functions/code-tester.js";
+import { runTests } from "#runner";
 
 // Optimal (monotonic stack)
 function search(nums: number[], target: number): number {

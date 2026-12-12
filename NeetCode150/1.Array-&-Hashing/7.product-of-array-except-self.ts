@@ -19,7 +19,7 @@
 // }
 
 // O(n) optimizede solution (prefix * postfix)
-import { runTests } from "#functions/code-tester.js";
+import { runTests } from "#runner";
 
 function productExceptSelf(nums: number[]): number[] {
   const result = new Array<number>(nums.length);

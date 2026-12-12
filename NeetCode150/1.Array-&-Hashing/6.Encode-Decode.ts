@@ -1,4 +1,4 @@
-import { runTests } from "#functions/code-tester.js";
+import { runTests } from "#runner";
 
 // class Solution {
 //   encode(strs: string[]): string {

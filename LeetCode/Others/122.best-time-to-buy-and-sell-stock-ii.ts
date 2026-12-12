@@ -1,4 +1,4 @@
-import { runTests } from "#functions/code-tester.js";
+import { runTests } from "#runner";
 
 function maxProfit(prices: number[]): number {
   let totalProfit = 0;

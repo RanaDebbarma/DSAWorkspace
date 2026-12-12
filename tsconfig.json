@@ -6,10 +6,12 @@
     "moduleResolution": "NodeNext",
     "module": "NodeNext",
     "paths": {
+      "#ds/*": ["./src/ds/*"],
+      "#runner": ["./src/runner/index.ts"],
+      "#runner/*": ["./src/runner/*"],
       "#utils/*": ["./src/utils/*"],
-      "#templates/*": ["./src/templates/*"],
-      "#functions/*": ["./src/functions/*"],
-      "#ds/*": ["./src/ds/*"]
+      "#render/*": ["./src/render/*"],
+      "#cli/*": ["./src/cli/*"]
     }
   }
 }

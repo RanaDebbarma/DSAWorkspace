@@ -1,5 +1,5 @@
-import { runCompare, runTests, TestCase } from "#functions/code-tester.js";
-import { serializeForDisplay } from "#utils/display.js";
+import { runCompare, runTests, TestCase } from "#runner";
+import { serializeForDisplay } from "#render/display.js";
 
 // LeetCode 62
 

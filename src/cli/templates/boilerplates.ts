@@ -1,4 +1,4 @@
-import { SignatureInfo } from "#utils/testcase-parser.js";
+import { SignatureInfo } from "#cli/parser/index.js";
 
 function formatLcComment(lcNumber?: string | number): string {
   if (!lcNumber) return "";
@@ -25,7 +25,7 @@ export function getStandardTemplate(
   const retVal = sig?.defaultReturn || "0";
   const comment = formatLcComment(lcNumber);
 
-  return `import { runTests } from "#functions/code-tester.js";
+  return `import { runTests } from "#runner";
 
 ${comment}function ${fnName}(${params}): ${retType} {
   return ${retVal};
@@ -55,7 +55,7 @@ export function getLinkedListTemplate(
   const retVal = sig?.defaultReturn || "head";
   const comment = formatLcComment(lcNumber);
 
-  return `import { runTests } from "#functions/code-tester.js";
+  return `import { runTests } from "#runner";
 import { createLinkedList, ListNode } from "#ds/linked-list.js";
 
 ${comment}function ${fnName}(${params}): ${retType} {
@@ -78,7 +78,7 @@ export function getCyclicLinkedListTemplate(
 ): string {
   const comment = formatLcComment(lcNumber);
 
-  return `import { runTests } from "#functions/code-tester.js";
+  return `import { runTests } from "#runner";
 import { createCyclicLinkedList, ListNode } from "#ds/linked-list.js";
 
 ${comment}function ${fnName}(head: ListNode | null): boolean {
@@ -114,7 +114,7 @@ export function getBinaryTreeTemplate(
   const retVal = sig?.defaultReturn || "root";
   const comment = formatLcComment(lcNumber);
 
-  return `import { runTests } from "#functions/code-tester.js";
+  return `import { runTests } from "#runner";
 import { createBinaryTree, TreeNode } from "#ds/tree.js";
 
 ${comment}function ${fnName}(${params}): ${retType} {
@@ -148,7 +148,7 @@ export function getGraphTemplate(
   const retVal = sig?.defaultReturn || "node";
   const comment = formatLcComment(lcNumber);
 
-  return `import { runTests } from "#functions/code-tester.js";
+  return `import { runTests } from "#runner";
 import { createGraph, GraphNode } from "#ds/graph.js";
 
 ${comment}function ${fnName}(${params}): ${retType} {
@@ -186,7 +186,7 @@ export function getClassDesignTemplate(
   },`;
   const comment = formatLcComment(lcNumber);
 
-  return `import { runClassTests } from "#functions/code-tester.js";
+  return `import { runClassTests } from "#runner";
 
 ${comment}class ${className} {
 ${classBody}
@@ -207,7 +207,7 @@ export function getMultiParamTreeTemplate(
 ): string {
   const comment = formatLcComment(lcNumber);
 
-  return `import { runTests } from "#functions/code-tester.js";
+  return `import { runTests } from "#runner";
 import { createBinaryTree, TreeNode } from "#ds/tree.js";
 
 ${comment}function ${fnName}(
@@ -247,7 +247,7 @@ export function getCompareTemplate(
   const BF  = `${fnName}_BF`;
   const OPT = `${fnName}_OPT`;
 
-  return `import { runCompare, runTests, TestCase } from "#functions/code-tester.js";
+  return `import { runCompare, runTests, TestCase } from "#runner";
 
 ${comment}// Brute-Force
 function ${BF}(${params}): ${retType} {

@@ -4,11 +4,11 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "title": "tsx src/scripts/copy-title.ts",
+    "title": "tsx src/cli/commands/copy-title.ts",
     "test": "tsx src/tests/feature-test.ts",
-    "new": "tsx src/scripts/new.ts",
-    "populate": "tsx src/scripts/populate.ts",
-    "template": "tsx src/scripts/template.ts"
+    "new": "tsx src/cli/commands/new.ts",
+    "populate": "tsx src/cli/commands/populate.ts",
+    "template": "tsx src/cli/commands/template.ts"
   },
   "keywords": [],
   "author": "",
@@ -22,17 +22,19 @@
   },
   "type": "module",
   "exports": {
+    "./ds/*": "./src/ds/*",
+    "./runner": "./src/runner/index.ts",
+    "./runner/*": "./src/runner/*",
     "./utils/*": "./src/utils/*",
-    "./templates/*": "./src/templates/*",
-    "./functions/*": "./src/functions/*",
-    "./ds/*": "./src/ds/*"
+    "./render/*": "./src/render/*"
   },
   "imports": {
+    "#ds/*": "./src/ds/*",
+    "#runner": "./src/runner/index.js",
+    "#runner/*": "./src/runner/*",
     "#utils/*": "./src/utils/*",
-    "#templates/*": "./src/templates/*",
-    "#functions/*": "./src/functions/*",
-    "#scripts/*": "./src/scripts/*",
-    "#ds/*": "./src/ds/*"
+    "#render/*": "./src/render/*",
+    "#cli/*": "./src/cli/*"
   },
   "dependencies": {
     "chalk": "^5.6.2",

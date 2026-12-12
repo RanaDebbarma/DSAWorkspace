@@ -1,4 +1,4 @@
-import { runClassTests } from "#functions/code-tester.js";
+import { runClassTests } from "#runner";
 
 // LeetCode 211
 

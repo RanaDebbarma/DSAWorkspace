@@ -1,4 +1,4 @@
-import { runTests } from "#functions/code-tester.js";
+import { runTests } from "#runner";
 
 const myFunc = function search(nums: number[], target: number): number {
   let l = 0;

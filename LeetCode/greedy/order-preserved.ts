@@ -1,4 +1,4 @@
-import { runCompare, runTests, TestCase } from "#functions/code-tester.js";
+import { runCompare, runTests, TestCase } from "#runner";
 
 // time: O(n + m)
 // space: O(n)

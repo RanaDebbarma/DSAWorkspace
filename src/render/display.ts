@@ -3,15 +3,15 @@ import { ListNode, linkedListToString, Node, randomListToArray } from "#ds/linke
 import { TreeNode, binaryTreeToArray } from "#ds/tree.js";
 import { GraphNode, graphToAdjList } from "#ds/graph.js";
 
-import { treeToString } from "./visualizers/tree-visualizer.js";
-import { matrixToString, isChessBoard, isChessBoardList, chessBoardsToString, isMatrixGrid, stripAnsi, GridMode, GridMapping } from "./visualizers/grid-visualizer.js";
-import { planeToString, isPointList } from "./visualizers/plane-visualizer.js";
-import { graphToString, edgeListStringGraphToString, isStringEdgeList, isAdjacencyMap, adjMapToString } from "./visualizers/graph-visualizer.js";
+import { treeToString } from "./visualizers/tree.js";
+import { matrixToString, isChessBoard, isChessBoardList, chessBoardsToString, isMatrixGrid, stripAnsi, GridMode, GridMapping } from "./visualizers/grid.js";
+import { planeToString, isPointList } from "./visualizers/plane.js";
+import { graphToString, edgeListStringGraphToString, isStringEdgeList, isAdjacencyMap, adjMapToString } from "./visualizers/graph/index.js";
 
-export * from "./visualizers/tree-visualizer.js";
-export * from "./visualizers/grid-visualizer.js";
-export * from "./visualizers/plane-visualizer.js";
-export * from "./visualizers/graph-visualizer.js";
+export * from "./visualizers/tree.js";
+export * from "./visualizers/grid.js";
+export * from "./visualizers/plane.js";
+export * from "./visualizers/graph/index.js";
 
 /**
  * Extracts the parameter names of a function at runtime.

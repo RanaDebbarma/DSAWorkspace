@@ -1,4 +1,4 @@
-import { runTests } from "#functions/code-tester.js";
+import { runTests } from "#runner";
 import { createGraph, GraphNode } from "#ds/graph.js";
 
 // LeetCode 133

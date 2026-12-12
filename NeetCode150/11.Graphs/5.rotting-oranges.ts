@@ -1,4 +1,4 @@
-import { runTests } from "#functions/code-tester.js";
+import { runTests } from "#runner";
 import chalk from "chalk";
 
 // LeetCode 994

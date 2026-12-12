@@ -9,48 +9,46 @@ Welcome to your local practice environment for solving and testing LeetCode/Neet
 ```
 NeetCode150/              # Contains categorized folders with solutions
 LeetCode/                 # Flat folder for standalone LeetCode problems
+interview/                # Interview-specific practice problems
 src/                      # Core infrastructure files
 ├── ds/                   # Data structure definitions (classes + builders + serializers)
 │   ├── linked-list.ts    # ListNode, Node, create/clone/compare/stringify helpers
 │   ├── tree.ts           # TreeNode, BFS tree builder, clone, compare, serializer
 │   ├── graph.ts          # GraphNode, adjacency list builder, clone, compare
 │   └── heap.ts           # MinPriorityQueue, MaxPriorityQueue, PriorityQueue, MinHeap, MaxHeap
-├── functions/            # Test framework entry point
-│   ├── code-tester.ts    # runTests, runClassTests, TestCase, ClassTestCase types
-│   └── run-compare.ts    # runCompare multi-implementation runtime comparison
-├── utils/                # Internal test runner & CLI helper utilities
+├── runner/               # Test runners & runtime benchmarking
+│   ├── index.ts          # Public barrel (runTests, runClassTests, runCompare, types)
+│   ├── types.ts          # TestCase, ClassTestCase, TestOptions, CompareOptions, ClassTestOptions
+│   ├── cards.ts          # Input/result block rendering & multi-column card packing
+│   ├── run-tests.ts      # runTests() implementation
+│   ├── run-class-tests.ts # runClassTests() & OOP step table
+│   ├── compare-table.ts  # Summary table & relative metric formatting
+│   └── run-compare.ts    # runCompare() multi-implementation runtime comparison
+├── utils/                # Runtime test engine utilities
 │   ├── clone.ts          # Deep input cloning (arrays, ListNode, TreeNode, GraphNode)
 │   ├── compare.ts        # Comparison engine (smartCompare, unordered arrays, aliases)
 │   ├── console-capture.ts # Intercepts console.log calls during test execution
-│   ├── diff.ts           # Structured/colored console diff rendering
+│   └── gen.ts            # Seeded PRNG & DSA input generator toolkit (stressCase, stressCases)
+├── render/               # Terminal output, diffs & ASCII visualizers
 │   ├── display.ts        # Serialization, parameter parsing, visual formatters (facade)
-│   ├── gen.ts            # Seeded PRNG & DSA input generator toolkit (stressCase, stressCases)
-│   ├── testcase-parser.ts # LeetCode testcase parser facade (re-exports parser/*)
-│   ├── title-helper.ts   # Kebab-case title formatting + camelCase derivation
-│   ├── parser/           # Modular testcase parser sub-modules
-│   │   ├── types.ts           # Shared interfaces (ParamInfo, StandardTestCase, ClassTestCase)
-│   │   ├── json-repair.ts     # repairJson, parseValue, extractTopLevelJsonArrays
-│   │   ├── class-parser.ts    # Class Design parser (LeetCode 2-array & NeetCode interleaved)
-│   │   ├── text-parser.ts     # Entry point: parseLeetCodeText, clipboard I/O, standard parser
-│   │   ├── signature-infer.ts # TypeScript type + function signature inference
-│   │   └── code-formatter.ts  # Testcase value stringification & TS code generation
+│   ├── diff.ts           # Structured/colored console diff rendering
 │   └── visualizers/      # Modular ASCII visualizer sub-modules
-│       ├── tree-visualizer.ts  # Binary tree top-down & sideways ASCII renderer
-│       ├── grid-visualizer.ts  # 2D matrix box-drawing table renderer
-│       ├── plane-visualizer.ts # 2D Cartesian scatter plot renderer (gridMode: "plane")
-│       └── graph-visualizer.ts # Graph spatial layout & adjacency-list renderer
-├── templates/
-│   └── boilerplates.ts   # Exported boilerplate template functions (used by CLI)
-├── tests/
-│   └── feature-test.ts   # Framework feature test suite (run with: pnpm test)
-└── scripts/
-    ├── new.ts            # CLI tool to scaffold new problem files interactively
-    ├── template.ts       # CLI tool to write/replace boilerplate template into an existing file
-    ├── populate.ts       # CLI tool to append parsed LeetCode testcases into existing files
-    └── copy-title.ts     # Internal utility to format & clipboard-copy problem titles
+│       ├── tree.ts       # Binary tree top-down & sideways ASCII renderer
+│       ├── grid.ts       # 2D matrix box-drawing table renderer
+│       ├── plane.ts      # 2D Cartesian scatter plot renderer (gridMode: "plane")
+│       └── graph/        # Graph visualizer (normalize, 2D spatial layouts, formatting)
+├── cli/                  # Scaffolding CLI, templates & LeetCode parsers
+│   ├── commands/         # CLI entry points (new.ts, populate.ts, template.ts, copy-title.ts)
+│   ├── parser/           # Modular testcase parser sub-modules + index.ts barrel
+│   ├── templates/        # Exported boilerplate template functions (boilerplates.ts)
+│   ├── file-detector.ts  # Workspace root & recently modified .ts file detection
+│   └── title-helper.ts   # Kebab-case title formatting + camelCase derivation
+└── tests/
+    └── feature-test.ts   # Framework feature test suite (run with: pnpm test)
 playground/               # Sandbox directory for practice, testing, or quick scratchpads
 package.json              # Project scripts and dependency configuration
-tsconfig.json             # TypeScript path mappings (#functions/*, #ds/*, #utils/*, #templates/*)
+pnpm-workspace.yaml       # pnpm workspace configuration
+tsconfig.json             # TypeScript path mappings (#runner, #ds/*, #utils/*, #render/*, #cli/*)
 AGENTS.md                 # Framework instructions and configuration for AI agents
 ```
 
@@ -328,6 +326,8 @@ runTests(solve, tests, {
 | `showHint` | `true` | Shows detailed index mismatch hint on test failure |
 | `rawOutput` | `false` | When `true` (or a number specifying `breakLength`), formats output using Node's raw inspect without green color; dynamically wraps arrays/objects across lines cleanly to keep cards compact. |
 | `hideBigOutput` | `false` | When `true` (or a number specifying threshold), hides large outputs (e.g. long arrays, big strings) with a compact `<hidden (N items)>` badge to keep cards responsive and side-by-side. Set to `"omit"` to completely suppress the line. |
+| `hideOutput` | `false` | When `true`, hides output across all test cases (or `"omit"` to completely omit the output line). |
+| `showOutput` | `true` | When `false`, completely suppresses output display. |
 | `isDirected` | `auto` | Suite-level default for graph direction (`true` for directed, `false` for undirected). Overridden by per-test `isDirected`. |
 | `reverseEdges` | `false` | Flips the edge direction in graph visualizations (swaps u↔v). Useful when the raw `[a, b]` convention means "b → a" semantically. Overridden by per-test `reverseEdges`. |
 | `gridMode` | `'auto'` | Suite-level grid visualizer mode (`'auto' \| 'board' \| 'maze' \| 'binary' \| 'sudoku' \| 'numeric' \| 'chess' \| 'plane' \| 'none'`). Use `'plane'` to plot `[x, y]` points on a 2D Cartesian plane, or `'none'` to disable table formatting. |
@@ -337,7 +337,7 @@ runTests(solve, tests, {
 
 | Option | Default | Description |
 |---|---|---|
-| `fnLabel` | `auto` | Controls function labeling: dynamic by default (`'name'` with no number badge when table fits in terminal columns; `'number'` badge `[1]` when narrow) |
+| `fnLabel` | `'name'` | Controls function labeling: `'name'` (default, collapses summary table to 2 columns on narrow terminals), `'number'` (`[1]`), or `'both'` (`[1]  myFn`). |
 | `compareMode` | `'faster'` | Relative comparison anchor & heading: `'faster'` (header `Faster`, compares vs slowest), `'slower'` (header `Slower`, compares vs fastest), or `'baseline'` (header `vs [1]`) |
 | `compareFormat` | `'multiplier'` | Display format: `'multiplier'` (`1.00×`, `32.58×`), `'percent'` (`—`, `+3158%`), `'none'`, or `false` |
 | `showFastest` | `true` | When `false`, hides the `◀` fastest-function indicator badge |
@@ -424,7 +424,7 @@ runTests(solve, tests, { visualizeInput: false, showStringInput: false });
 runTests(lowestCommonAncestor, tests, { visualizeInput: true });
 
 // Class design testing (interactive data structures)
-import { runClassTests } from "#functions/code-tester.js";
+import { runClassTests } from "#runner";
 import { MinStack } from "./min-stack.js";
 
 runClassTests(MinStack, [
@@ -436,13 +436,13 @@ runClassTests(MinStack, [
 ]);
 
 // Multi-function convenience: runs each function individually in sequence
-import { runTests } from "#functions/code-tester.js";
+import { runTests } from "#runner";
 
 runTests([longestPalindrome_BF, longestPalindrome_BU, longestPalindrome], tests);
 // equivalent to runTests(longestPalindrome_BF, tests) then runTests(longestPalindrome_BU, tests) etc.
 
 // Multi-function timing comparison (compact table with ◀ fastest badge and summary)
-import { runCompare } from "#functions/code-tester.js";
+import { runCompare } from "#runner";
 
 runCompare([longestPalindrome_BF, longestPalindrome_BU, longestPalindrome], tests, {
   // compareMode: "slower",    // "faster" (default) | "slower" | "baseline"
@@ -481,7 +481,7 @@ runTests(longestPalindrome, [
 // valid alternatives without needing anyOf — it's shown here for illustration.
 
 // 4. Custom comparator (if custom logic is required)
-import { compareUnorderedArrays } from "#functions/code-tester.js";
+import { compareUnorderedArrays } from "#runner";
 runTests(fn, [{ input: [...], output: [...], compare: compareUnorderedArrays }]);
 
 // NOTE: smartCompare automatically handles 2D primitive arrays (Group Anagrams, 3Sum) out of the box.
@@ -494,7 +494,7 @@ runTests(fn, [{ input: [...], output: [...], compare: compareUnorderedArrays }])
 Use `createRng`, `stressCase`, and `stressCases` to generate deterministic large test cases and validate optimal solutions against a brute-force reference (`refFn`):
 
 ```typescript
-import { runTests, runCompare } from "#functions/code-tester.js";
+import { runTests, runCompare } from "#runner";
 import { stressCase, stressCases } from "#utils/gen.js";
 
 const tests = [

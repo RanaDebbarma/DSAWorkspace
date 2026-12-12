@@ -1,4 +1,4 @@
-import { runTests } from "#functions/code-tester.js";
+import { runTests } from "#runner";
 
 // O(n * klogk)
 // function groupAnagrams(strs: string[]): string[][] {

@@ -1,4 +1,4 @@
-import { runTests } from "#functions/code-tester.js";
+import { runTests } from "#runner";
 
 function twoSum(nums: number[], target: number): number[] {
   const seen = new Map<number, number>();

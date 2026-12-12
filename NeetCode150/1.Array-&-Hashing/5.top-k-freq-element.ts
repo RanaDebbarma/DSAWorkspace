@@ -1,4 +1,4 @@
-import { runTests } from "#functions/code-tester.js";
+import { runTests } from "#runner";
 
 // O(nlogn) due to sorting
 // function topKFrequent(nums: number[], k: number): number[] {

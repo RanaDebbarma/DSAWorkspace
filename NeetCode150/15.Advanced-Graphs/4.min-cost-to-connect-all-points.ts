@@ -1,5 +1,5 @@
 import { MinPriorityQueue } from "#ds/heap.js";
-import { runCompare, runTests, TestCase } from "#functions/code-tester.js";
+import { runCompare, runTests, TestCase } from "#runner";
 
 // LeetCode 1584
 

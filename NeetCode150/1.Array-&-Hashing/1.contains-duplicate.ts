@@ -1,4 +1,4 @@
-import { runTests } from "#functions/code-tester.js";
+import { runTests } from "#runner";
 
 function containsDuplicate(nums: number[]): boolean {
   const seen = new Set<number>();

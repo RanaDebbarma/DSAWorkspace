@@ -1,4 +1,4 @@
-import { runTests } from "#functions/code-tester.js";
+import { runTests } from "#runner";
 
 // O(n) time and space complexity
 // function isPalindrome(s: string) {

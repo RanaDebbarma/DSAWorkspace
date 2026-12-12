@@ -1,8 +1,8 @@
 import * as p from "@clack/prompts";
 import fs from "node:fs";
 import path from "node:path";
-import { toCamelCase } from "#utils/title-helper.js";
-import { TEMPLATES } from "#templates/boilerplates.js";
+import { toCamelCase } from "#cli/title-helper.js";
+import { TEMPLATES } from "#cli/templates/boilerplates.js";
 import {
   readClipboard,
   parseLeetCodeText,
@@ -10,8 +10,8 @@ import {
   inferFunctionSignature,
   detectTemplateType,
   SignatureInfo,
-} from "#utils/testcase-parser.js";
-import { findWorkspaceTsFiles, getWorkspaceRoot } from "#utils/file-detector.js";
+} from "#cli/parser/index.js";
+import { findWorkspaceTsFiles, getWorkspaceRoot } from "#cli/file-detector.js";
 
 async function main() {
   const targetDir = process.env.INIT_CWD || process.cwd();

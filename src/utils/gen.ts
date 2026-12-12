@@ -1,4 +1,4 @@
-import type { TestCase } from "#functions/code-tester.js";
+import type { TestCase } from "#runner";
 import { createLinkedList, ListNode } from "#ds/linked-list.js";
 import { createBinaryTree, TreeNode } from "#ds/tree.js";
 import { cloneValue } from "#utils/clone.js";

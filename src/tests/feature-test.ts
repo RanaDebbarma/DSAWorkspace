@@ -16,7 +16,7 @@ import {
   compareUnordered2DArrays,
   compareGroupAnagrams,
   compare3Sum,
-} from "#functions/code-tester.js";
+} from "#runner";
 import { createLinkedList, createCyclicLinkedList, ListNode } from "#ds/linked-list.js";
 import { createBinaryTree, TreeNode } from "#ds/tree.js";
 import { createGraph, cloneGraph } from "#ds/graph.js";
@@ -24,12 +24,12 @@ import {
   parseLeetCodeText,
   inferFunctionSignature,
   formatParsedCasesForTs,
-} from "#utils/testcase-parser.js";
+} from "#cli/parser/index.js";
 import {
   matrixToString,
   isMatrixGrid,
   stripAnsi,
-} from "#utils/display.js";
+} from "#render/display.js";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // SECTION HEADER UTILITY

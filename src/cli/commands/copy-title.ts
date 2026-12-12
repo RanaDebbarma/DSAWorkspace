@@ -1,7 +1,7 @@
 import { execSync } from "node:child_process";
 import path from "node:path";
-import { titleFormat } from "#utils/title-helper.js";
-import { findWorkspaceTsFiles } from "#utils/file-detector.js";
+import { titleFormat } from "#cli/title-helper.js";
+import { findWorkspaceTsFiles } from "#cli/file-detector.js";
 
 let userInput = process.argv.slice(2).join(" ").trim();
 

@@ -1,4 +1,4 @@
-import { runTests } from "#functions/code-tester.js";
+import { runTests } from "#runner";
 import { createLinkedList, ListNode } from "#ds/linked-list.js";
 
 // LeetCode 19

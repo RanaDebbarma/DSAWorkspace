@@ -15,7 +15,7 @@ import {
   isMatrixGrid,
   GridMode,
   GridMapping,
-} from "#utils/display.js";
+} from "#render/display.js";
 
 /**
  * Helper to check if a value is an Array or TypedArray (e.g. Int32Array).

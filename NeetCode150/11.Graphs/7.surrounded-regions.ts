@@ -1,4 +1,4 @@
-import { matrixToString, runTests } from "#functions/code-tester.js";
+import { matrixToString, runTests } from "#runner";
 import chalk from "chalk";
 
 // LeetCode 130

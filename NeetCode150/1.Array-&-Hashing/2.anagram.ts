@@ -1,4 +1,4 @@
-import { runTests } from "#functions/code-tester.js";
+import { runTests } from "#runner";
 
 function isAnagram(s: string, t: string): boolean {
   if (s.length !== t.length) return false;

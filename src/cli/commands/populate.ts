@@ -8,8 +8,8 @@ import {
   detectTemplateType,
   readClipboard,
   ParsedResult,
-} from "#utils/testcase-parser.js";
-import { findWorkspaceTsFiles } from "#utils/file-detector.js";
+} from "#cli/parser/index.js";
+import { findWorkspaceTsFiles } from "#cli/file-detector.js";
 
 /** Detect template type from target file content or fallback to parsed cases. */
 export function detectFileTemplate(fileContent: string, fallbackCases: ParsedResult[]): string {

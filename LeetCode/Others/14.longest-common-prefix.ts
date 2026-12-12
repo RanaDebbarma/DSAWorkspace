@@ -1,4 +1,4 @@
-import { runTests } from "#functions/code-tester.js";
+import { runTests } from "#runner";
 
 function longestCommonPrefix(strs: string[]): string {
   if (!strs.length) return "";

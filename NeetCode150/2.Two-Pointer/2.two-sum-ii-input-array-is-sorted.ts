@@ -1,6 +1,6 @@
 //-------- (Input Array is Sorted) ------------------------//
 
-import { runTests } from "#functions/code-tester.js";
+import { runTests } from "#runner";
 
 function twoSum(numbers: number[], target: number): number[] {
   let l = 0;
