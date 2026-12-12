@@ -22,22 +22,27 @@ export type CompareMetricConfig = {
   compareMode: "faster" | "slower" | "baseline";
 };
 
-export function resolveFnLabelMode(options: {
-  fnLabel?: FnLabelMode;
-  fnDisplay?: FnLabelMode;
-  showFnName?: boolean;
-  showFnNumber?: boolean;
-}): FnLabelMode {
-  const raw = options.fnLabel ?? options.fnDisplay;
-  if (typeof raw === "string") {
-    const lower = raw.toLowerCase().trim();
-    if (lower === "number" || lower === "num" || lower === "index" || lower === "id") return "number";
-    if (lower === "name" || lower === "fn" || lower === "function") return "name";
-    if (lower === "both" || lower === "all") return "both";
+export function resolveFnLabelMode(
+  fnLabel: FnLabelMode | undefined,
+  params?: {
+    maxNameLen: number;
+    termCols: number;
+    showComparisonCol: boolean;
+    summaryOnly: boolean;
+  },
+): FnLabelMode {
+  if (fnLabel === "number" || fnLabel === "both" || fnLabel === "name") {
+    return fnLabel;
   }
-  if (options.showFnName === true && options.showFnNumber === true) return "both";
-  if (options.showFnName === false) return "number";
-  if (options.showFnNumber === false) return "name";
+  if (params) {
+    // Exact fixed width of Pass/Avg/Total (+ Faster) + table borders & padding
+    const fixedSummaryCols = params.showComparisonCol ? 46 : 33;
+    const fitsSummary = params.maxNameLen + fixedSummaryCols <= params.termCols;
+    const fitsTestRow = params.summaryOnly || params.maxNameLen + 26 <= params.termCols;
+    if (!fitsSummary || !fitsTestRow) {
+      return "number";
+    }
+  }
   return "name";
 }
 
@@ -202,24 +207,33 @@ export function renderCompareSummaryTable(params: {
   }
   const wPct = showComparisonCol ? Math.max(maxRelLen, 10) : 0;
 
-  const fullOtherCols = [wPass, wAvg, wTot];
-  if (showComparisonCol) fullOtherCols.push(wPct);
-  const fullOtherColsWidth = fullOtherCols.reduce((sum, w) => sum + w + 3, 0) + 1;
+  const fullOtherCols = [wPass, wAvg, wTot, ...(showComparisonCol ? [wPct] : [])];
+  const midOtherCols = [wPass, wTot, ...(showComparisonCol ? [wPct] : [])];
+  const measureOtherWidth = (other: number[]) => other.reduce((sum, w) => sum + w + 3, 0) + 1;
 
-  const isCompactNarrow = termCols < fullOtherColsWidth + 10;
+  const minFnCols = fnLabelMode === "number" ? wFn : Math.min(wFn, 8);
+  const fullOtherColsWidth = measureOtherWidth(fullOtherCols);
+  const midOtherColsWidth = measureOtherWidth(midOtherCols);
+
+  const layoutMode: "full" | "mid" | "narrow" =
+    minFnCols + 3 + fullOtherColsWidth <= termCols
+      ? "full"
+      : minFnCols + 3 + midOtherColsWidth <= termCols
+        ? "mid"
+        : "narrow";
+
   const colMetricHeader = showComparisonCol ? pctHeaderTitle : "Total";
   const wMetric = showComparisonCol ? wPct : wTot;
 
-  const currentOtherCols = isCompactNarrow ? [wMetric] : fullOtherCols;
-  const currentOtherColsWidth = currentOtherCols.reduce((sum, w) => sum + w + 3, 0) + 1;
+  const currentOtherCols =
+    layoutMode === "full" ? fullOtherCols : layoutMode === "mid" ? midOtherCols : [wMetric];
+  const currentOtherColsWidth = measureOtherWidth(currentOtherCols);
   const maxPossibleFn = termCols - currentOtherColsWidth - 3;
   if (fnLabelMode === "name" && wFn > maxPossibleFn && maxPossibleFn >= 8) {
     wFn = maxPossibleFn;
   }
 
-  const cols = isCompactNarrow
-    ? [wFn, wMetric]
-    : [wFn, wPass, wAvg, wTot, ...(showComparisonCol ? [wPct] : [])];
+  const cols = [wFn, ...currentOtherCols];
 
   const topBorder = borderColor("┌" + cols.map((w) => "─".repeat(w + 2)).join("┬") + "┐");
   const midBorder = borderColor("├" + cols.map((w) => "─".repeat(w + 2)).join("┼") + "┤");
@@ -229,18 +243,19 @@ export function renderCompareSummaryTable(params: {
   console.log(`${chalk.bold.bgBlue.white(" SUMMARY ")}`);
   console.log(topBorder);
 
-  const headerParts = isCompactNarrow
-    ? [
-        chalk.gray(padEndVisible(colFnHeader, wFn)),
-        chalk.gray(padStartVisible(colMetricHeader, wMetric)),
-      ]
-    : [
-        chalk.gray(padEndVisible(colFnHeader, wFn)),
-        chalk.gray(padStartVisible("Pass", wPass)),
-        chalk.gray(padStartVisible("Avg", wAvg)),
-        chalk.gray(padStartVisible("Total", wTot)),
-        ...(showComparisonCol ? [chalk.gray(padStartVisible(pctHeaderTitle, wPct))] : []),
-      ];
+  const headerParts =
+    layoutMode === "narrow"
+      ? [
+          chalk.gray(padEndVisible(colFnHeader, wFn)),
+          chalk.gray(padStartVisible(colMetricHeader, wMetric)),
+        ]
+      : [
+          chalk.gray(padEndVisible(colFnHeader, wFn)),
+          chalk.gray(padStartVisible("Pass", wPass)),
+          ...(layoutMode === "full" ? [chalk.gray(padStartVisible("Avg", wAvg))] : []),
+          chalk.gray(padStartVisible("Total", wTot)),
+          ...(showComparisonCol ? [chalk.gray(padStartVisible(pctHeaderTitle, wPct))] : []),
+        ];
   console.log(borderColor("│ ") + headerParts.join(borderColor(" │ ")) + borderColor(" │"));
   console.log(midBorder);
 
@@ -285,15 +300,16 @@ export function renderCompareSummaryTable(params: {
       ? padStartVisible(fullText, wPct)
       : padStartVisible(chalk.gray(totStr), wTot);
 
-    const rowParts = isCompactNarrow
-      ? [fnCell, metricCell]
-      : [
-          fnCell,
-          padStartVisible(passColor(passedStr), wPass),
-          padStartVisible(chalk.gray(avgStr), wAvg),
-          padStartVisible(chalk.gray(totStr), wTot),
-          ...(showComparisonCol ? [padStartVisible(fullText, wPct)] : []),
-        ];
+    const rowParts =
+      layoutMode === "narrow"
+        ? [fnCell, metricCell]
+        : [
+            fnCell,
+            padStartVisible(passColor(passedStr), wPass),
+            ...(layoutMode === "full" ? [padStartVisible(chalk.gray(avgStr), wAvg)] : []),
+            padStartVisible(chalk.gray(totStr), wTot),
+            ...(showComparisonCol ? [padStartVisible(fullText, wPct)] : []),
+          ];
     console.log(borderColor("│ ") + rowParts.join(borderColor(" │ ")) + borderColor(" │"));
   }
 

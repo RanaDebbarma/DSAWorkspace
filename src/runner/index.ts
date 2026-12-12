@@ -8,7 +8,6 @@ export type {
   RunTestOptions,
   CompareFormat,
   CompareMode,
-  CompareAnchor,
   CompareOptions,
   RunCompareOptions,
   ClassTestOptions,

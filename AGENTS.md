@@ -115,7 +115,6 @@ runCompare([solve_BF, solve_DP, solve_Optimal], tests, {
   // showHeader?: boolean;   // Default: dynamic (false when function names fit directly in the summary table, true when numbers [1] are used as a legend)
   // compareFormat?: "multiplier" | "percent" | "none" | false; // Default: "multiplier" (e.g. 1.00× vs 32.58× or — vs +3158%)
   // compareMode?: "slower" | "faster" | "baseline"; // Default: "faster" (header "Faster" / "Slower" / "vs [1]")
-  // showPercent?: boolean;   // Alias to toggle relative comparison column. Default: true
   // showFastest?: boolean;   // Default: true (shows ◀ badge on the fastest function)
 });
 ```

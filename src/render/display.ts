@@ -166,6 +166,39 @@ export function padStartVisible(text: string, targetWidth: number): string {
 }
 
 /**
+ * Truncates a string to a maximum visible width, preserving ANSI escape sequences
+ * and appending an ellipsis (`…`) when truncated.
+ */
+export function truncateVisible(text: string, maxWidth: number): string {
+  if (maxWidth <= 0) return "";
+  if (stripAnsi(text).length <= maxWidth) return text;
+  if (maxWidth === 1) return "…";
+
+  const ansiRegex = /\x1b\[[0-9;]*m/g;
+  let visible = 0;
+  let out = "";
+  let i = 0;
+  let hasAnsi = false;
+  const limit = maxWidth - 1;
+
+  while (i < text.length && visible < limit) {
+    ansiRegex.lastIndex = i;
+    const match = ansiRegex.exec(text);
+    if (match && match.index === i) {
+      out += match[0];
+      i += match[0].length;
+      hasAnsi = true;
+    } else {
+      out += text[i];
+      i++;
+      visible++;
+    }
+  }
+
+  return out + (hasAnsi ? "\x1b[0m" : "") + "…";
+}
+
+/**
  * Draws a visual divider in the console with optional custom width.
  * Defaults to process.stdout.columns or 80.
  */

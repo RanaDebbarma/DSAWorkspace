@@ -185,7 +185,6 @@ Individual test cases also accept `unordered`, `anyOf`, `isDirected`, `reverseEd
 | `compareFormat` | `'multiplier'` | `'multiplier'` (`1.00×`), `'percent'` (`+120%`), `'none'`, or `false` |
 | `summaryOnly` | `true` | Set `false` (or `showTests: true`) to print per-test timing rows |
 | `showFastest` | `true` | Shows `◀` next to the fastest implementation |
-| `showPercent` | `true` | Alias to toggle the relative comparison column |
 | `showStringInput` | `true` | Includes inline `param = value` in per-test headers |
 | `showHeader` | `auto` | Shown automatically when `fnLabel` uses numbers |
 | `unordered` | `false` | Order-insensitive array comparison across all functions |

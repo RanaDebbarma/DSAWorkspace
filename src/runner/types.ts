@@ -117,28 +117,17 @@ export type CompareFormat = "multiplier" | "percent" | "none" | false;
 /** Mode of relative speed comparison in runCompare. */
 export type CompareMode = "faster" | "slower" | "baseline";
 
-/** @deprecated Use CompareMode instead. */
-export type CompareAnchor = CompareMode | "fastest" | "slowest";
-
 /** Options for multi-implementation runtime comparison (`runCompare`). */
 export type CompareOptions<F extends (...args: any[]) => any = any> = BaseTestOptions<F> & {
   /** When false, omits inline input values in test headers. Defaults to true. */
   showStringInput?: boolean;
-  /** In runCompare, controls how functions are labeled in the summary table and test rows. */
+  /** Controls how functions are labeled: `"name"` (default), `"number"` (`[1]`), or `"both"`. */
   fnLabel?: FnLabelMode;
-  /** Alias for `fnLabel`. */
-  fnDisplay?: FnLabelMode;
-  /** When false, omits function names in summary table (alias for fnLabel: "number"). Defaults to true. */
-  showFnName?: boolean;
-  /** When false, omits function badge numbers (alias for fnLabel: "name"). Defaults to true. */
-  showFnNumber?: boolean;
   /** When true, suppresses per-test outputs and displays only the summary table. Defaults to true. */
   summaryOnly?: boolean;
-  /** When false, suppresses per-test outputs (alias for summaryOnly: true). Defaults to true. */
+  /** When false, suppresses per-test outputs (alias for `summaryOnly: false` when `true`). Defaults to false. */
   showTests?: boolean;
-  /** When false, removes │ column separators from the summary table. Defaults to true. */
-  tableBorders?: boolean;
-  /** When true, renders rich visualizations (trees, grids, graphs) above timing rows for each test. Defaults to false. */
+  /** When true, renders rich visualizations (trees, grids, graphs) for each test. Defaults to false. */
   visualizeInput?: boolean;
   /** Suite-level default for graph direction (true for directed, false for undirected). */
   isDirected?: boolean;
@@ -148,24 +137,10 @@ export type CompareOptions<F extends (...args: any[]) => any = any> = BaseTestOp
   gridMode?: GridMode;
   /** Custom mapping for matrix grid cell representation and color-coding. */
   gridMapping?: GridMapping;
-  /**
-   * Display format for relative speed comparison:
-   * - "multiplier" (default): e.g. `1.00×`, `32.58×`
-   * - "percent": e.g. `—`, `+3158%`
-   * - "none" | false: disables comparison column
-   */
+  /** Display format for relative speed comparison: `"multiplier"` (default), `"percent"`, `"none"`, or `false`. */
   compareFormat?: CompareFormat;
-  /**
-   * Relative speed comparison mode / heading:
-   * - "faster" (default): header "Faster", compares vs slowest (shows how much faster / speedup)
-   * - "slower": header "Slower", compares vs fastest (shows how much slower)
-   * - "baseline": header "vs [1]", compares vs first function [1]
-   */
+  /** Relative speed comparison mode: `"faster"` (default), `"slower"`, or `"baseline"`. */
   compareMode?: CompareMode;
-  /** Alias for `compareMode`. */
-  compareAnchor?: CompareMode | "fastest" | "slowest";
-  /** Alias: when false, disables relative speed comparison (sets compareFormat: "none"). Defaults to true. */
-  showPercent?: boolean;
   /** When false, hides the `◀` fastest-function badge in per-test rows and the summary table. Defaults to true. */
   showFastest?: boolean;
 };

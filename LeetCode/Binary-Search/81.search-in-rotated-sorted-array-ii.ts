@@ -61,7 +61,4 @@ const cases: TestCase<typeof search_OA>[] = [
 ];
 
 runTests(search_OA, cases);
-runCompare([search_BF, search_OA], cases, {
-  summaryOnly: true,
-  fnDisplay: "number",
-});
+runCompare([search_BF, search_OA], cases);
